@@ -1,54 +1,141 @@
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext.jsx';
 import { getResume, uploadResume } from '../../services/interviewService.js';
 import { getHistory } from '../../services/historyService.js';
-import { ButtonLoader, SkeletonLoader } from '../../components/common/Loading';
+import { ButtonLoader, ThreeDotLoader } from '../../components/common/Loading';
 import { calculateStreak } from '../../utils/streakUtils.js';
 import {
   BsPersonFillCheck,
   BsEnvelopeFill,
   BsFileEarmarkPdfFill,
   BsUpload,
-  BsTrophyFill,
-  BsClockHistory,
-  BsShieldCheck,
-  BsCheckCircleFill,
   BsStars,
-  BsCodeSquare,
   BsLaptop,
   BsArrowLeftShort,
   BsFire,
-  BsCalendarCheckFill,
+  BsPencil,
+  BsChevronDown,
+  BsCheckCircleFill,
 } from 'react-icons/bs';
 import { updateProfile } from '../../services/authService.js';
 import toast from 'react-hot-toast';
 import './index.css';
 
+const SENIORITY_OPTIONS = [
+  'Entry Level (0-2 yrs)',
+  'Mid-Senior Level (3-5 yrs)',
+  'Senior Staff / Lead (5+ yrs)',
+  'Principal Architect',
+];
+
+function SeniorityDropdown({ value, onChange, disabled }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  const optionRefs = useRef([]);
+
+  useEffect(() => {
+    if (disabled) setOpen(false);
+  }, [disabled]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const handleOutside = (event) => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', handleOutside);
+    optionRefs.current[SENIORITY_OPTIONS.indexOf(value)]?.focus();
+    return () => document.removeEventListener('pointerdown', handleOutside);
+  }, [open, value]);
+
+  const select = (option) => {
+    onChange(option);
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const onOptionKeyDown = (event, index) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      optionRefs.current[(index + direction + SENIORITY_OPTIONS.length) % SENIORITY_OPTIONS.length]?.focus();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus();
+    }
+  };
+
+  return (
+    <div
+      className="profile-seniority-dropdown"
+      ref={rootRef}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        ref={triggerRef}
+        className={`profile-seniority-trigger ${open ? 'open' : ''}`}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls="profile-seniority-options"
+        aria-haspopup="listbox"
+        aria-labelledby="profile-seniority-label profile-seniority-value"
+        disabled={disabled}
+        onClick={() => setOpen((wasOpen) => !wasOpen)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        <span id="profile-seniority-value">{value}</span>
+        <BsChevronDown aria-hidden="true" />
+      </button>
+      {open && <div id="profile-seniority-options" className="profile-seniority-options" role="listbox" aria-labelledby="profile-seniority-label">
+        {SENIORITY_OPTIONS.map((option, index) => (
+          <button
+            key={option}
+            type="button"
+            ref={(element) => { optionRefs.current[index] = element; }}
+            className={`profile-seniority-option ${option === value ? 'selected' : ''}`}
+            role="option"
+            aria-selected={option === value}
+            onClick={() => select(option)}
+            onKeyDown={(event) => onOptionKeyDown(event, index)}
+          >
+            {option}
+            {option === value && <BsCheckCircleFill aria-hidden="true" />}
+          </button>
+        ))}
+      </div>}
+    </div>
+  );
+}
+
 function ProfilePage() {
   const { user, updateUser } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploadingResume, setUploadingResume] = useState(false);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [editingResume, setEditingResume] = useState(false);
+  const [pendingResumeFile, setPendingResumeFile] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(true);
 
   // Form State
   const [name, setName] = useState(user?.name || '');
-  const [targetRole, setTargetRole] = useState('Full Stack Software Engineer');
+  const [targetRole, setTargetRole] = useState('');
   const [experienceLevel, setExperienceLevel] = useState('Mid-Senior Level (3-5 yrs)');
 
   // Resume State
   const [resumeFileName, setResumeFileName] = useState('');
   const [resumeText, setResumeText] = useState('');
-
-  // Stats State
-  const [stats, setStats] = useState({
-    totalInterviews: 0,
-    completedInterviews: 0,
-    avgScore: 0,
-    topScore: 0,
-  });
 
   const [streakDetails, setStreakDetails] = useState({
     currentStreak: 0,
@@ -59,57 +146,22 @@ function ProfilePage() {
 
   useEffect(() => {
     const fetchProfileData = async () => {
-      setLoading(true);
-      try {
-        // Fetch Resume
-        try {
-          const resumeData = await getResume();
-          if (resumeData) {
-            setResumeFileName(resumeData.fileName || 'Uploaded_Resume.pdf');
-            setResumeText(resumeData.text || '');
-          }
-        } catch (e) {
-          // Resume not uploaded yet
-        }
-
-        // Fetch Stats
-        try {
-          const historyData = await getHistory(1, 100);
-          const entries = historyData.entries || [];
-          const completed = entries.filter((e) => e.status === 'completed');
-          const scores = completed.map((e) => e.overallScore).filter((s) => typeof s === 'number');
-
-          const avg = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
-          const max = scores.length > 0 ? Math.max(...scores) : 0;
-
-          setStats({
-            totalInterviews: entries.length,
-            completedInterviews: completed.length,
-            avgScore: avg,
-            topScore: max,
-          });
-
-          const streakData = calculateStreak(entries);
-          setStreakDetails(streakData);
-
-          if (entries.length > 0 && entries[0].role) {
-            setTargetRole(entries[0].role);
-          }
-        } catch (e) {
-          // History empty
-        }
-      } catch (err) {
-        console.error('Failed to load profile data:', err);
-      } finally {
-        setLoading(false);
+      const [resumeResult, historyResult] = await Promise.allSettled([getResume(), getHistory(1, 100)]);
+      if (resumeResult.status === 'fulfilled' && resumeResult.value) {
+        setResumeFileName(resumeResult.value.fileName || 'Uploaded_Resume.pdf');
+        setResumeText(resumeResult.value.text || '');
       }
+      if (historyResult.status === 'fulfilled') {
+        setStreakDetails(calculateStreak(historyResult.value.entries || []));
+      }
+      setProfileLoading(false);
     };
 
     fetchProfileData();
   }, []);
 
-  const handleResumeUpload = async (e) => {
-    const file = e.target.files[0];
+  const handleResumeUpload = async () => {
+    const file = pendingResumeFile;
     if (!file) return;
 
     if (file.type !== 'application/pdf') {
@@ -122,6 +174,8 @@ function ProfilePage() {
       const data = await uploadResume(file);
       setResumeFileName(data.fileName || file.name);
       setResumeText(data.text);
+      setPendingResumeFile(null);
+      setEditingResume(false);
       toast.success('Resume uploaded and parsed successfully!');
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to upload resume PDF');
@@ -152,6 +206,7 @@ function ProfilePage() {
       if (updateUser) {
         updateUser(updated);
       }
+      setEditingProfile(false);
       toast.success('Profile preferences updated successfully!');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to update profile');
@@ -178,18 +233,15 @@ function ProfilePage() {
               <div className="profile-avatar-circle">
                 <BsPersonFillCheck className="profile-avatar-icon" />
               </div>
-              <span className="profile-status-online" title="Active Session" />
+
             </div>
 
             <div className="profile-hero-details">
               <div className="profile-name-row">
                 <h1 className="profile-user-name">{user?.name || 'User Candidate'}</h1>
-                <span className="profile-badge-pro">
-                  <BsShieldCheck className="badge-shield-icon" /> Verified Candidate
-                </span>
               </div>
               <p className="profile-user-email">
-                <BsEnvelopeFill className="email-icon" /> {user?.email || 'user@example.com'}
+                <BsEnvelopeFill className="email-icon" /> {user?.email || '—'}
               </p>
               <div className="profile-tags-row">
                 <span className="profile-role-tag">
@@ -203,80 +255,16 @@ function ProfilePage() {
           </div>
         </div>
 
-        {/* KPI Performance Grid */}
-        <div className="profile-kpi-grid">
-          <div className="profile-kpi-card glass-card">
-            <div className="kpi-icon-box blue">
-              <BsClockHistory />
-            </div>
-            <div className="kpi-info">
-              <span className="kpi-val">{loading ? <SkeletonLoader width="40px" height="24px" /> : stats.totalInterviews}</span>
-              <span className="kpi-lbl">Total Practice Sessions</span>
-            </div>
+        <div className="profile-streak-card glass-card" aria-label="Practice streak">
+          <div className={`streak-symbol ${streakDetails.currentStreak ? 'has-streak' : ''}`} aria-hidden="true">
+            {streakDetails.currentStreak ? <BsFire /> : <span />}
           </div>
-
-          <div className="profile-kpi-card glass-card">
-            <div className="kpi-icon-box green">
-              <BsCheckCircleFill />
+          <div className="profile-streak-copy">
+            <div className="profile-streak-heading">
+              <h2>Practice streak</h2>
+              {profileLoading ? <ThreeDotLoader label="Loading practice streak" /> : <strong className="streak-count">{streakDetails.currentStreak} {streakDetails.currentStreak === 1 ? 'day' : 'days'}</strong>}
             </div>
-            <div className="kpi-info">
-              <span className="kpi-val">{loading ? <SkeletonLoader width="40px" height="24px" /> : stats.completedInterviews}</span>
-              <span className="kpi-lbl">Evaluated Reports</span>
-            </div>
-          </div>
-
-          <div className="profile-kpi-card glass-card">
-            <div className="kpi-icon-box purple">
-              <BsTrophyFill />
-            </div>
-            <div className="kpi-info">
-              <span className="kpi-val">{loading ? <SkeletonLoader width="50px" height="24px" /> : `${stats.avgScore}/100`}</span>
-              <span className="kpi-lbl">Average Readiness Score</span>
-            </div>
-          </div>
-
-          <div className="profile-kpi-card glass-card">
-            <div className="kpi-icon-box amber">
-              <BsStars />
-            </div>
-            <div className="kpi-info">
-              <span className="kpi-val">{loading ? <SkeletonLoader width="50px" height="24px" /> : `${stats.topScore}/100`}</span>
-              <span className="kpi-lbl">Peak Score</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Practice Streak & Consistency Card */}
-        <div className="profile-streak-card glass-card">
-          <div className="streak-card-left">
-            <div className="streak-flame-box">
-              <BsFire className="streak-big-flame" />
-            </div>
-            <div className="streak-info-group">
-              <div className="streak-title-row">
-                <h3 className="streak-card-title">{streakDetails.currentStreak} Day Practice Streak</h3>
-                <span className={`streak-status-badge ${streakDetails.practicedToday ? 'active' : ''}`}>
-                  {streakDetails.practicedToday ? '🔥 Streak Active Today' : '⚡ Complete session to extend streak'}
-                </span>
-              </div>
-              <p className="streak-card-desc">
-                Longest Streak: <strong>{streakDetails.longestStreak} Days</strong>. Practice daily to build interview muscle memory!
-              </p>
-            </div>
-          </div>
-
-          <div className="weekly-tracker-box">
-            <span className="weekly-label">Current Week (Mon - Sun):</span>
-            <div className="weekly-dots-row">
-              {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((dayName, idx) => (
-                <div key={idx} className="day-col">
-                  <div className={`day-dot ${streakDetails.weeklyActivity[idx] ? 'completed' : ''}`}>
-                    {streakDetails.weeklyActivity[idx] ? '✓' : ''}
-                  </div>
-                  <span className="day-name">{dayName}</span>
-                </div>
-              ))}
-            </div>
+            <p>{streakDetails.currentStreak ? (streakDetails.practicedToday ? 'Active today' : 'Complete a session today to continue your streak') : 'Complete an interview to start your streak'}</p>
           </div>
         </div>
 
@@ -285,8 +273,9 @@ function ProfilePage() {
           {/* Account Details Form */}
           <div className="profile-section-card glass-card">
             <div className="section-card-header">
-              <h2 className="section-title">Account & Interview Preferences</h2>
-              <p className="section-subtitle">Manage your target role, experience level, and display settings.</p>
+              <div className="section-card-heading"><h2 className="section-title">Account & Interview Preferences</h2>
+              <p className="section-subtitle">Your interview preferences.</p></div>
+              {!editingProfile && <button type="button" className="profile-edit-btn" onClick={() => setEditingProfile(true)}><BsPencil aria-hidden="true" /> Edit</button>}
             </div>
 
             <form className="profile-form" onSubmit={handleSaveProfile}>
@@ -297,6 +286,7 @@ function ProfilePage() {
                   className="profile-input"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
+                  readOnly={!editingProfile}
                   placeholder="Enter full name"
                 />
               </div>
@@ -318,42 +308,41 @@ function ProfilePage() {
                   className="profile-input"
                   value={targetRole}
                   onChange={(e) => setTargetRole(e.target.value)}
+                  readOnly={!editingProfile}
                   placeholder="e.g. Full Stack Developer, DevOps, Frontend Engineer"
                 />
               </div>
 
               <div className="form-group">
-                <label className="form-label">Target Seniority Level</label>
-                <select
-                  className="profile-select"
-                  value={experienceLevel}
-                  onChange={(e) => setExperienceLevel(e.target.value)}
-                >
-                  <option value="Entry Level (0-2 yrs)">Entry Level (0-2 yrs)</option>
-                  <option value="Mid-Senior Level (3-5 yrs)">Mid-Senior Level (3-5 yrs)</option>
-                  <option value="Senior Staff / Lead (5+ yrs)">Senior Staff / Lead (5+ yrs)</option>
-                  <option value="Principal Architect">Principal Architect</option>
-                </select>
+                <span className="form-label" id="profile-seniority-label">Target Seniority Level</span>
+                <SeniorityDropdown value={experienceLevel} onChange={setExperienceLevel} disabled={!editingProfile} />
               </div>
 
-              <div className="form-submit-row">
+              {editingProfile && <div className="form-submit-row">
                 <ButtonLoader
                   type="submit"
                   className="save-profile-btn"
                   loading={saving}
                   loadingText="Saving Changes..."
                 >
-                  Save Profile Preferences
+                  Save changes
                 </ButtonLoader>
-              </div>
+                <button type="button" className="profile-cancel-btn" onClick={() => {
+                  setName(user?.name || '');
+                  setTargetRole(user?.targetRole || '');
+                  setExperienceLevel(user?.experienceLevel || 'Mid-Senior Level (3-5 yrs)');
+                  setEditingProfile(false);
+                }}>Cancel</button>
+              </div>}
             </form>
           </div>
 
           {/* Active Resume & Tech Stack Box */}
           <div className="profile-section-card glass-card">
             <div className="section-card-header">
-              <h2 className="section-title">Resume & Skills Profile</h2>
-              <p className="section-subtitle">Parsed resume data used by Gemini AI to customize interview questions.</p>
+              <div className="section-card-heading"><h2 className="section-title">Resume & Skills Profile</h2>
+              <p className="section-subtitle">Used to tailor your interview questions.</p></div>
+              {!editingResume && <button type="button" className="profile-edit-btn" onClick={() => setEditingResume(true)}><BsPencil aria-hidden="true" /> {resumeFileName ? 'Replace' : 'Upload'}</button>}
             </div>
 
             <div className="resume-box">
@@ -362,52 +351,30 @@ function ProfilePage() {
                   <BsFileEarmarkPdfFill className="pdf-icon" />
                 </div>
                 <div className="resume-file-info">
-                  <span className="pdf-filename">{resumeFileName || 'No PDF Uploaded Yet'}</span>
+                  <span className="pdf-filename">{profileLoading ? <ThreeDotLoader label="Loading resume" /> : resumeFileName || 'No PDF Uploaded Yet'}</span>
                   <span className="pdf-file-status">
                     {resumeText ? 'Parsed & Synced with AI' : 'Upload PDF to customize AI sessions'}
                   </span>
                 </div>
               </div>
 
-              {resumeText && (
-                <div className="resume-snippet-preview">
-                  <span className="snippet-label">Parsed Resume Highlights:</span>
-                  <p className="snippet-text">
-                    {resumeText.slice(0, 300)}...
-                  </p>
-                </div>
-              )}
-
-              <div className="resume-upload-action">
+              {editingResume && <div className="resume-upload-action">
                 <label className={`upload-resume-btn ${uploadingResume ? 'disabled' : ''}`}>
                   <BsUpload className="upload-icon" />
-                  <span>{uploadingResume ? 'Parsing PDF...' : resumeFileName ? 'Replace PDF Resume' : 'Upload PDF Resume'}</span>
+                  <span>{pendingResumeFile?.name || 'Choose PDF'}</span>
                   <input
                     type="file"
                     accept="application/pdf"
-                    onChange={handleResumeUpload}
+                    onChange={(event) => setPendingResumeFile(event.target.files?.[0] || null)}
                     disabled={uploadingResume}
                     style={{ display: 'none' }}
                   />
                 </label>
-              </div>
+                <ButtonLoader type="button" className="save-profile-btn" loading={uploadingResume} disabled={!pendingResumeFile || uploadingResume} onClick={handleResumeUpload}>Save resume</ButtonLoader>
+                <button type="button" className="profile-cancel-btn" onClick={() => { setPendingResumeFile(null); setEditingResume(false); }}>Cancel</button>
+              </div>}
             </div>
 
-            {/* Tech Stack Pills */}
-            <div className="tech-stack-card">
-              <h4 className="tech-stack-title">
-                <BsCodeSquare className="code-icon" /> Technical Skill Highlights
-              </h4>
-              <div className="tech-pills-row">
-                <span className="tech-pill">JavaScript (ES6+)</span>
-                <span className="tech-pill">React.js</span>
-                <span className="tech-pill">Node.js</span>
-                <span className="tech-pill">Express</span>
-                <span className="tech-pill">MongoDB</span>
-                <span className="tech-pill">REST APIs</span>
-                <span className="tech-pill">System Design</span>
-              </div>
-            </div>
           </div>
         </div>
       </div>

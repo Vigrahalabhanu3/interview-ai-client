@@ -1,5 +1,4 @@
 import { MdDelete } from 'react-icons/md';
-import { BsCalendarEventFill, BsEnvelopeCheckFill, BsCheckCircleFill, BsClockFill, BsXCircleFill } from 'react-icons/bs';
 import getScoreColor from '../../constants/scoreColors.js';
 import './index.css';
 
@@ -29,8 +28,8 @@ function InterviewCard({ interview, onClick, onDelete, onCancel }) {
   const getStatusBadge = () => {
     if (isScheduled) {
       return isLocked
-        ? { label: '🔒 Locked Until -5m', className: 'badge-scheduled' }
-        : { label: '🟢 Room Open', className: 'badge-success' };
+        ? { label: 'Scheduled', className: 'badge-scheduled' }
+        : { label: 'Room open', className: 'badge-success' };
     }
     if (isCompleted) return { label: 'Completed', className: 'badge-success' };
     if (isCancelled) return { label: 'Cancelled', className: 'badge-cancelled' };
@@ -40,7 +39,7 @@ function InterviewCard({ interview, onClick, onDelete, onCancel }) {
   const statusInfo = getStatusBadge();
 
   return (
-    <div className={`interview-card glass-card ${isScheduled ? 'card-scheduled' : ''}`} onClick={onClick}>
+    <div className={`interview-card glass-card ${isScheduled ? 'card-scheduled' : ''}`} onClick={onClick} role="link" tabIndex={0} onKeyDown={(event) => { if (event.key === 'Enter') onClick(); }}>
       <div className="interview-card-top">
         <h3 className="interview-card-role">{interview.role}</h3>
         <span className={`interview-badge ${statusInfo.className}`}>
@@ -50,25 +49,11 @@ function InterviewCard({ interview, onClick, onDelete, onCancel }) {
 
       <div className="interview-card-meta">
         <span className="interview-card-date">
-          {isScheduled ? `📅 ${displayDate}` : displayDate}
+          {displayDate}
         </span>
         <span className="interview-card-questions">
           {interview.totalQuestions || 5} questions
         </span>
-      </div>
-
-      {/* Email Delivery Indicator */}
-      <div className="interview-email-indicator">
-        {isScheduled && (
-          <span className="email-status-pill">
-            <BsEnvelopeCheckFill className="email-icon" /> Confirmation Emailed
-          </span>
-        )}
-        {isCompleted && (
-          <span className="email-status-pill success">
-            <BsCheckCircleFill className="email-icon" /> Results Emailed
-          </span>
-        )}
       </div>
 
       {interview.overallScore !== null && interview.overallScore !== undefined && (
@@ -87,10 +72,12 @@ function InterviewCard({ interview, onClick, onDelete, onCancel }) {
         <span className="card-action-hint">
           {isCompleted
             ? 'View Full Feedback →'
+            : isCancelled
+            ? 'View Session Result →'
             : isScheduled
             ? isLocked
-              ? '🔒 View Countdown & Setup →'
-              : '🟢 Join Live Room Now →'
+              ? 'View schedule →'
+              : 'Join interview →'
             : 'Resume Session →'}
         </span>
 
@@ -101,6 +88,7 @@ function InterviewCard({ interview, onClick, onDelete, onCancel }) {
             e.stopPropagation();
             onDelete(interview._id);
           }}
+          onKeyDown={(event) => event.stopPropagation()}
           title="Delete Interview Record"
         >
           <MdDelete className="delete-icon" />

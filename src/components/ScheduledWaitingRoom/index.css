@@ -72,7 +72,7 @@
 .session-type-pill {
   font-size: 12px;
   font-weight: 600;
-  color: #a5b4fc;
+  color: #FED7AA;
   background: rgba(99, 102, 241, 0.12);
   border: 1px solid rgba(99, 102, 241, 0.25);
   padding: 4px 10px;
@@ -131,7 +131,7 @@
 }
 
 .countdown-num.highlight {
-  color: #06b6d4;
+  color: #EA580C;
   text-shadow: 0 0 16px rgba(6, 182, 212, 0.5);
 }
 
@@ -214,7 +214,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #818cf8;
+  color: #EA580C;
   font-size: 16px;
   flex-shrink: 0;
   margin-right: 12px;
@@ -241,7 +241,7 @@
 .preflight-btn {
   background: rgba(99, 102, 241, 0.15);
   border: 1px solid rgba(99, 102, 241, 0.3);
-  color: #a5b4fc;
+  color: #FED7AA;
   font-size: 12px;
   font-weight: 700;
   padding: 6px 14px;
@@ -308,7 +308,7 @@
 }
 
 .check-btn {
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  background: linear-gradient(135deg, #EA580C 0%, #EA580C 100%);
   border: none;
   color: #ffffff;
   box-shadow: 0 4px 15px rgba(99, 102, 241, 0.35);

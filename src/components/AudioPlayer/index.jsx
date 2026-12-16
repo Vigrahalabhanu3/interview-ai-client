@@ -33,9 +33,17 @@ function AudioPlayer({
   const audioRef = useRef(null);
   const objectUrlRef = useRef(null);
   const lastPlayedKeyRef = useRef(null);
+  const unlockOnUserClickRef = useRef(null);
 
   // Complete cleanup of all audio sources
   const stopAllAudio = useCallback(() => {
+    if (unlockOnUserClickRef.current) {
+      window.removeEventListener('click', unlockOnUserClickRef.current);
+      window.removeEventListener('keydown', unlockOnUserClickRef.current);
+      window.removeEventListener('pointerdown', unlockOnUserClickRef.current);
+      window.removeEventListener('touchstart', unlockOnUserClickRef.current);
+      unlockOnUserClickRef.current = null;
+    }
     // 1. Stop HTML Audio element
     if (audioRef.current) {
       try {
@@ -85,7 +93,7 @@ function AudioPlayer({
 
     try {
       const utterance = new SpeechSynthesisUtterance(speechText);
-      utterance.rate = playbackRate;
+      utterance.rate = playbackRate * 0.85;
       utterance.pitch = 1.0;
       utterance.volume = isMuted ? 0 : volume;
 
@@ -146,6 +154,7 @@ function AudioPlayer({
         objectUrlRef.current = url;
 
         const audio = new Audio(url);
+        audio.preload = 'auto';
         audio.volume = isMuted ? 0 : volume;
         audio.playbackRate = playbackRate;
 
@@ -166,16 +175,11 @@ function AudioPlayer({
           console.warn('[AudioPlayer] Neural audio decode error:', e);
           setIsPlaying(false);
           setActiveEngine('none');
-          // If neural audio literally failed to decode, we only then fall back to TTS
-          if (text) {
-            playSpeechSynthesisOnly(text);
-          } else if (onEnded) {
-            onEnded();
-          }
+          if (onEnded) onEnded();
         };
 
         audioRef.current = audio;
-
+        audio.load();
         const playPromise = audio.play();
         if (playPromise !== undefined) {
           playPromise.catch((err) => {
@@ -185,7 +189,7 @@ function AudioPlayer({
             setNeedsGesture(true);
             setIsPlaying(false);
 
-            // One-time listener to start the exact neural audio on first document interaction
+            // Retry the exact ElevenLabs audio after browser media permission is unlocked.
             const unlockOnUserClick = () => {
               if (audioRef.current) {
                 audioRef.current.play().catch(() => {});
@@ -193,10 +197,14 @@ function AudioPlayer({
               setNeedsGesture(false);
               window.removeEventListener('click', unlockOnUserClick);
               window.removeEventListener('keydown', unlockOnUserClick);
+              unlockOnUserClickRef.current = null;
             };
 
+            unlockOnUserClickRef.current = unlockOnUserClick;
             window.addEventListener('click', unlockOnUserClick, { once: true });
             window.addEventListener('keydown', unlockOnUserClick, { once: true });
+            window.addEventListener('pointerdown', unlockOnUserClick, { once: true });
+            window.addEventListener('touchstart', unlockOnUserClick, { once: true });
           });
         }
         return;
@@ -205,12 +213,8 @@ function AudioPlayer({
       }
     }
 
-    // CASE 2: No neural audio provided -> Only then use browser TTS
-    if (text) {
-      playSpeechSynthesisOnly(text);
-    } else if (onEnded) {
-      onEnded();
-    }
+    // No browser voice fallback: this product uses ElevenLabs audio only.
+    if (onEnded) onEnded();
   }, [audioBase64, text, isMuted, volume, playbackRate, onPlay, onEnded, stopAllAudio, playSpeechSynthesisOnly]);
 
   // Effect: Run once when audioBase64 or text changes
@@ -233,7 +237,7 @@ function AudioPlayer({
     return () => {
       stopAllAudio();
     };
-  }, [audioBase64, text, autoPlay, playSingleVoice, stopAllAudio]);
+  }, [audioBase64, text, autoPlay]);
 
   // Volume slider handler
   const handleVolumeChange = (newVol) => {
@@ -258,82 +262,14 @@ function AudioPlayer({
     playSingleVoice();
   };
 
-  return (
-    <div className="audio-player-control-dock">
-      <div className="audio-status-pill">
-        <BsSoundwave className={`soundwave-indicator ${isPlaying ? 'is-animating' : ''}`} />
-        <span className="audio-engine-label">
-          {isPlaying
-            ? activeEngine === 'neural'
-              ? 'Voice: AI Evaluator'
-              : 'Voice: Synthesized'
-            : needsGesture
-            ? 'Click to Play Voice'
-            : 'Voice Ready'}
-        </span>
-      </div>
-
-      <div className="audio-action-buttons">
-        {needsGesture ? (
-          <button
-            type="button"
-            className="audio-ctrl-btn replay-btn"
-            onClick={handleManualPlayOrReplay}
-            title="Click to Listen"
-            style={{ background: 'rgba(16, 185, 129, 0.25)', borderColor: '#10b981', color: '#6ee7b7' }}
-          >
-            <BsPlayFill className="btn-icon" style={{ fontSize: '18px' }} />
-            <span>Play Voice</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            className="audio-ctrl-btn replay-btn"
-            onClick={handleManualPlayOrReplay}
-            title="Replay Voice (Single Voice)"
-          >
-            <BsArrowCounterclockwise className="btn-icon" />
-            <span>Replay</span>
-          </button>
-        )}
-
-        <button
-          type="button"
-          className="audio-ctrl-btn mute-btn"
-          onClick={toggleMute}
-          title={isMuted ? 'Unmute' : 'Mute'}
-        >
-          {isMuted ? <BsVolumeMuteFill /> : <BsVolumeUpFill />}
-        </button>
-
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.05"
-          value={isMuted ? 0 : volume}
-          onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-          className="audio-volume-slider"
-          title={`Volume: ${Math.round((isMuted ? 0 : volume) * 100)}%`}
-        />
-
-        <select
-          value={playbackRate}
-          onChange={(e) => {
-            const r = parseFloat(e.target.value);
-            setPlaybackRate(r);
-            if (audioRef.current) audioRef.current.playbackRate = r;
-          }}
-          className="audio-speed-select"
-          title="Voice Speed"
-        >
-          <option value="0.9">0.9x</option>
-          <option value="1.0">1.0x</option>
-          <option value="1.15">1.15x</option>
-        </select>
-      </div>
+  return audioBase64 ? (
+    <div className="audio-player-silent" aria-live="polite">
+      <button type="button" className="elevenlabs-replay-btn" onClick={handleManualPlayOrReplay} title="Replay interviewer voice">
+        <BsArrowCounterclockwise aria-hidden="true" />
+        <span>Replay</span>
+      </button>
     </div>
-  );
+  ) : null;
 }
 
 export default AudioPlayer;

@@ -9,7 +9,10 @@
   position: sticky;
   top: 0;
   z-index: 900;
-  backdrop-filter: blur(12px);
+}
+
+@media (min-width: 992px) {
+  .sidebar-toggle-btn { display: none; }
 }
 
 .top-navbar-left {
@@ -34,7 +37,7 @@
 
 .sidebar-toggle-btn:hover {
   background: rgba(255, 255, 255, 0.12);
-  color: #3b82f6;
+  color: #EA580C;
   border-color: rgba(59, 130, 246, 0.4);
 }
 
@@ -120,7 +123,7 @@
 
 .user-avatar-icon {
   font-size: 22px;
-  color: #60a5fa;
+  color: #EA580C;
 }
 
 .user-display-name {
@@ -184,3 +187,34 @@
     border-radius: 8px;
   }
 }
+
+/* Shared pill dimensions across theme, streak, profile and logout controls. */
+.top-navbar .theme-toggle-btn,
+.top-navbar .navbar-streak-badge,
+.top-navbar .user-avatar-badge,
+.top-navbar .navbar-logout-btn {
+  height: 38px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: none;
+}
+.top-navbar .theme-toggle-btn {
+  width: auto;
+  min-width: 108px;
+  padding: 0 12px;
+  margin-right: 10px;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.top-navbar .navbar-logout-btn { background: var(--bg-card); color: var(--text-primary); }
+.top-navbar .navbar-logout-btn:hover { background: var(--bg-elevated); color: var(--text-primary); transform: none; }
+.top-navbar .user-profile-widget { gap: 10px; }
+@media (max-width: 640px) {
+  .top-navbar .navbar-logout-btn { width: 38px; min-width: 38px; padding: 0; justify-content: center; }
+  .top-navbar .theme-toggle-btn { width: 38px; margin-right: 0 !important; min-width: 38px !important; padding: 0; }
+  .top-navbar .theme-toggle-btn span { display: none; }
+}
+@media (min-width: 992px) { .sidebar-toggle-btn { display: none; } }

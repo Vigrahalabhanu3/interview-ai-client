@@ -70,7 +70,7 @@
   width: 88px;
   height: 88px;
   border-radius: 24px;
-  background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%);
+  background: linear-gradient(135deg, #EA580C 0%, #EA580C 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -142,7 +142,7 @@
 }
 
 .email-icon {
-  color: #60a5fa;
+  color: #EA580C;
 }
 
 .profile-tags-row {
@@ -167,7 +167,7 @@
 }
 
 .tag-icon {
-  color: #818cf8;
+  color: #EA580C;
 }
 
 /* KPI Grid */
@@ -197,7 +197,7 @@
 
 .kpi-icon-box.blue {
   background: rgba(59, 130, 246, 0.15);
-  color: #60a5fa;
+  color: #EA580C;
   border: 1px solid rgba(59, 130, 246, 0.3);
 }
 
@@ -209,7 +209,7 @@
 
 .kpi-icon-box.purple {
   background: rgba(168, 85, 247, 0.15);
-  color: #c084fc;
+  color: #EA580C;
   border: 1px solid rgba(168, 85, 247, 0.3);
 }
 
@@ -455,7 +455,7 @@
 
 .profile-input:focus,
 .profile-select:focus {
-  border-color: #3b82f6;
+  border-color: #EA580C;
 }
 
 .profile-input.disabled {
@@ -471,7 +471,7 @@
 
 .save-profile-btn {
   padding: 12px 24px;
-  background: linear-gradient(135deg, #4f46e5 0%, #2563eb 100%);
+  background: linear-gradient(135deg, #EA580C 0%, #EA580C 100%);
   color: #ffffff;
   border: none;
   border-radius: 10px;
@@ -572,7 +572,7 @@
   background: rgba(59, 130, 246, 0.15);
   border: 1px solid rgba(59, 130, 246, 0.3);
   border-radius: 10px;
-  color: #60a5fa;
+  color: #EA580C;
   font-family: 'Outfit', sans-serif;
   font-size: 13px;
   font-weight: 700;
@@ -607,7 +607,7 @@
 }
 
 .code-icon {
-  color: #a855f7;
+  color: #EA580C;
 }
 
 .tech-pills-row {

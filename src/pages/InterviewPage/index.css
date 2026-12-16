@@ -13,6 +13,36 @@
   min-height: calc(100vh - 80px);
 }
 
+.interview-voice-setup {
+  min-height: calc(100vh - 100px);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.interview-voice-setup-card {
+  width: min(520px, 100%);
+  padding: 40px;
+  text-align: center;
+  background: var(--surface-card, #fff);
+  border: 1px solid var(--border-subtle, #fed7aa);
+  border-radius: 20px;
+  box-shadow: 0 12px 32px rgba(41, 37, 36, 0.08);
+}
+
+.interview-voice-setup-icon {
+  color: #ea580c;
+  font-size: 42px;
+  margin-bottom: 12px;
+}
+
+.interview-voice-setup-card h1 { color: var(--text-primary, #292524); margin-bottom: 10px; }
+.interview-voice-setup-card p { color: var(--text-secondary, #57534e); line-height: 1.6; margin-bottom: 24px; }
+.interview-voice-setup-steps { display: grid; gap: 9px; margin: 0 auto 24px; text-align: left; }
+.interview-voice-setup-steps span { display: flex; align-items: center; gap: 10px; color: var(--text-secondary, #57534e); font-size: 14px; }
+.interview-voice-setup-steps b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff7ed; border: 1px solid #fdba74; color: #c2410c; }
+.interview-voice-setup-error { color: #b91c1c !important; font-size: 13px; margin-top: 16px !important; margin-bottom: 0 !important; }
+
 /* ---- Top Control & Telemetry Bar ---- */
 .cockpit-topbar {
   display: flex;
@@ -39,7 +69,7 @@
 }
 
 .step-pill {
-  background: linear-gradient(135deg, #06b6d4, #2563eb);
+  background: linear-gradient(135deg, #EA580C, #EA580C);
   color: #fff;
   padding: 4px 10px;
   border-radius: 8px;
@@ -62,7 +92,7 @@
 
 .question-progress-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #06b6d4, #3b82f6);
+  background: linear-gradient(90deg, #EA580C, #EA580C);
   border-radius: 4px;
   transition: width 0.4s ease;
 }
@@ -178,7 +208,7 @@
 }
 
 .ai-avatar-orb.is-speaking-orb {
-  border-color: #06b6d4;
+  border-color: #EA580C;
   box-shadow: 0 0 25px rgba(6, 182, 212, 0.5), 0 0 40px rgba(99, 102, 241, 0.3);
 }
 
@@ -203,7 +233,7 @@
 .ai-avatar-core {
   font-weight: 800;
   font-size: 15px;
-  background: linear-gradient(135deg, #22d3ee, #818cf8);
+  background: linear-gradient(135deg, #EA580C, #EA580C);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -249,7 +279,7 @@
 
 .status-speaking-glow {
   background: rgba(6, 182, 212, 0.15);
-  color: #22d3ee;
+  color: #EA580C;
   border: 1px solid rgba(6, 182, 212, 0.3);
 }
 
@@ -269,7 +299,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #22d3ee;
+  background: #EA580C;
   animation: dotPulse 1.2s infinite;
 }
 
@@ -312,6 +342,55 @@
   padding: 20px;
 }
 
+[data-theme="light"] .question-dialogue-box {
+  background: #fffaf5;
+  border-color: #fed7aa;
+  box-shadow: 0 8px 24px rgba(41, 37, 36, 0.06);
+}
+
+[data-theme="light"] .question-prompt-text {
+  color: #292524;
+}
+
+[data-theme="light"] .audio-waveform-container {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  backdrop-filter: none;
+}
+
+[data-theme="light"] .interviewer-cockpit-card,
+[data-theme="light"] .candidate-workbench-card {
+  background: #ffffff;
+  border-color: #e7e0da;
+  box-shadow: 0 8px 24px rgba(41, 37, 36, 0.06);
+}
+
+[data-theme="light"] .verbal-recorder-section {
+  background: #fffaf5;
+  border: 1px dashed #fdba74;
+}
+
+[data-theme="light"] .workbench-title,
+[data-theme="light"] .workbench-sub,
+[data-theme="light"] .waveform-label {
+  color: #292524;
+}
+
+[data-theme="light"] .workbench-sub {
+  color: #57534e;
+}
+
+[data-theme="light"] .ai-waveform-slot {
+  padding: 4px 0;
+}
+
+[data-theme="light"] .waveform-ai.is-active,
+[data-theme="light"] .waveform-user.is-active {
+  background: #fff7ed;
+  border-color: #fb923c;
+  box-shadow: 0 0 18px rgba(234, 88, 12, 0.14);
+}
+
 .dialogue-header {
   display: flex;
   align-items: center;
@@ -336,7 +415,7 @@
   padding: 2px 8px;
   border-radius: 6px;
   background: rgba(99, 102, 241, 0.15);
-  color: #a5b4fc;
+  color: #FED7AA;
 }
 
 .question-prompt-text {
@@ -455,7 +534,7 @@
 .submitting-title {
   font-size: 14px;
   font-weight: 600;
-  color: #a5b4fc;
+  color: #FED7AA;
 }
 
 /* Text Fallback */
@@ -537,7 +616,7 @@
   gap: 8px;
   background: rgba(99, 102, 241, 0.15);
   border: 1px solid rgba(99, 102, 241, 0.3);
-  color: #a5b4fc;
+  color: #FED7AA;
   padding: 6px 14px;
   border-radius: 10px;
   font-size: 13px;
@@ -636,7 +715,7 @@
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.6;
-  color: #38bdf8;
+  color: #EA580C;
   white-space: pre-wrap;
 }
 

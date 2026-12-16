@@ -72,29 +72,22 @@ export default function AudioWaveformVisualizer({
       ctx.clearRect(0, 0, width, h);
 
       if (mode === 'ai' && isActive) {
-        // AI Speaking Wave: Smooth, layered harmonic sine curves
-        phase += 0.08;
-        const waves = [
-          { color: 'rgba(6, 182, 212, 0.7)', amp: h * 0.35, freq: 0.02, speed: phase },
-          { color: 'rgba(99, 102, 241, 0.6)', amp: h * 0.25, freq: 0.03, speed: phase * 1.3 },
-          { color: 'rgba(168, 85, 247, 0.5)', amp: h * 0.18, freq: 0.04, speed: phase * 0.8 },
-        ];
-
-        waves.forEach((w) => {
+        // Interviewer voice: warm orange beats instead of the old neon curves.
+        phase += 0.12;
+        const dotCount = 30;
+        const slot = width / dotCount;
+        for (let i = 0; i < dotCount; i++) {
+          const pulse = Math.abs(Math.sin(phase + i * 0.48));
+          const radius = 2.5 + pulse * Math.max(3, h * 0.22);
+          const x = slot * i + slot / 2;
+          const y = h / 2 + Math.sin(phase * 0.7 + i * 0.22) * 2;
           ctx.beginPath();
-          ctx.lineWidth = 2.5;
-          ctx.strokeStyle = w.color;
-          for (let x = 0; x < width; x++) {
-            const y =
-              h / 2 +
-              Math.sin(x * w.freq + w.speed) *
-                w.amp *
-                Math.sin((x / width) * Math.PI);
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-        });
+          ctx.fillStyle = i % 3 === 0 ? '#fb923c' : '#ea580c';
+          ctx.globalAlpha = 0.7 + pulse * 0.3;
+          ctx.arc(x, y, radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
       } else if (mode === 'user' && isActive) {
         // Candidate Speaking: Real-time frequency bars
         let values = [];
@@ -123,9 +116,9 @@ export default function AudioWaveformVisualizer({
           const y = (h - barHeight) / 2;
 
           const grad = ctx.createLinearGradient(0, y, 0, y + barHeight);
-          grad.addColorStop(0, '#06b6d4');
-          grad.addColorStop(0.5, '#3b82f6');
-          grad.addColorStop(1, '#10b981');
+          grad.addColorStop(0, '#fdba74');
+          grad.addColorStop(0.5, '#f97316');
+          grad.addColorStop(1, '#c2410c');
 
           ctx.fillStyle = grad;
           ctx.beginPath();

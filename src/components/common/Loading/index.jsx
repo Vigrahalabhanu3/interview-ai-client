@@ -1,23 +1,24 @@
-import { BsExclamationTriangleFill, BsArrowRepeat, BsStars, BsHourglassSplit, BsCameraVideoFill } from 'react-icons/bs';
+import { BsExclamationTriangleFill, BsArrowRepeat, BsStars, BsHourglassSplit } from 'react-icons/bs';
 import './index.css';
+
+export function ThreeDotLoader({ label = 'Loading', className = '' }) {
+  return (
+    <span className={`three-dot-loader ${className}`} role="status" aria-label={label}>
+      <span aria-hidden="true" />
+      <span aria-hidden="true" />
+      <span aria-hidden="true" />
+    </span>
+  );
+}
 
 /**
  * Dots Pulse Page Loader for Route & Auth Initializing
  */
 export function PageLoader({ message = 'Verifying Session...' }) {
   return (
-    <div className="page-dots-loader-container" role="dialog" aria-busy="true" aria-label={message}>
+    <div className="page-dots-loader-container" aria-busy="true">
       <div className="dots-loader-card">
-        <div className="dots-brand-box">
-          <BsCameraVideoFill className="dots-brand-icon" />
-        </div>
-
-        <div className="pulsing-dots-row">
-          <span className="dot dot-1" />
-          <span className="dot dot-2" />
-          <span className="dot dot-3" />
-        </div>
-
+        <ThreeDotLoader label={message} />
         <p className="dots-loader-message">{message}</p>
       </div>
     </div>
@@ -61,7 +62,7 @@ export function ButtonLoader({
     >
       {loading ? (
         <span className="button-loader-content">
-          <span className="spinner-border spinner-border-sm button-spinner" role="status" aria-hidden="true" />
+          <ThreeDotLoader label={loadingText} />
           <span>{loadingText}</span>
         </span>
       ) : (
@@ -101,6 +102,7 @@ export function CardSkeleton() {
 export function DashboardSkeleton() {
   return (
     <div className="dashboard-skeleton-layout" aria-label="Loading dashboard" aria-busy="true">
+      <ThreeDotLoader label="Loading dashboard" />
       {/* Hero Skeleton */}
       <div className="dashboard-hero-skeleton glass-card">
         <SkeletonLoader width="180px" height="26px" borderRadius="20px" />
@@ -140,6 +142,7 @@ export function DashboardSkeleton() {
 export function InterviewSkeleton() {
   return (
     <div className="interview-room-skeleton" aria-label="Loading interview room" aria-busy="true">
+      <ThreeDotLoader label="Loading interview room" />
       <div className="interview-header-skeleton glass-card">
         <SkeletonLoader width="200px" height="24px" />
         <SkeletonLoader width="140px" height="32px" borderRadius="20px" />
@@ -167,6 +170,7 @@ export function InterviewSkeleton() {
 export function FeedbackSkeleton() {
   return (
     <div className="feedback-skeleton-layout" aria-label="Loading evaluation report" aria-busy="true">
+      <ThreeDotLoader label="Loading evaluation report" />
       <div className="feedback-header-skeleton glass-card">
         <SkeletonLoader width="240px" height="32px" style={{ marginBottom: '12px' }} />
         <SkeletonLoader width="160px" height="20px" />
@@ -238,6 +242,7 @@ export function ContextualAILoader({
           </div>
 
           <h3 className="ai-loader-title">{title}</h3>
+          <ThreeDotLoader label={title} />
           <p className="ai-loader-subtitle">{subtitle}</p>
 
           <div className="ai-loader-steps">

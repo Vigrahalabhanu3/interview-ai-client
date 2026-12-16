@@ -1,4 +1,4 @@
-import API from './api.js';
+import API, { dedupeGet } from './api.js';
 
 const uploadResume = async (file) => {
     const formData = new FormData();
@@ -12,7 +12,7 @@ const uploadResume = async (file) => {
 
 const getResume = async () => {
     try {
-        const response = await API.get('/resume');
+        const response = await dedupeGet('/resume');
         return response.data.data;
     } catch (error) {
         if (error.response && error.response.status === 404) {
@@ -55,7 +55,7 @@ const cancelInterview = async (interviewId, cancellationReason) => {
 };
 
 const getEmailLogs = async (interviewId) => {
-    const response = await API.get(`/interview/${interviewId}/email-logs`);
+    const response = await dedupeGet(`/interview/${interviewId}/email-logs`);
     return response.data.data;
 };
 
@@ -84,8 +84,18 @@ const endInterview = async (interviewId) => {
     return response.data.data;
 };
 
+const abandonInterview = async (interviewId) => {
+    const response = await API.post(`/interview/${interviewId}/abandon`);
+    return response.data.data;
+};
+
+const speakText = async (interviewId, text) => {
+    const response = await API.post(`/interview/${interviewId}/speak`, { text }, { responseType: 'blob' });
+    return response.data;
+};
+
 const getInterview = async (interviewId) => {
-    const response = await API.get(`/interview/${interviewId}`);
+    const response = await dedupeGet(`/interview/${interviewId}`);
     return response.data.data;
 };
 
@@ -101,5 +111,7 @@ export {
     transcribeAudio,
     submitCode,
     endInterview,
+    abandonInterview,
+    speakText,
     getInterview,
 };

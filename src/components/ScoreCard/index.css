@@ -47,3 +47,21 @@
   margin: 0;
   line-height: 1.5;
 }
+
+[data-theme="light"] .score-card {
+  background: #ffffff;
+  border-color: #fed7aa;
+  box-shadow: 0 6px 18px rgba(41, 37, 36, 0.05);
+}
+
+[data-theme="light"] .score-card-label {
+  color: #57534e;
+}
+
+[data-theme="light"] .score-card-comment {
+  color: #44403c;
+}
+
+[data-theme="light"] .score-bar-track {
+  background-color: #ffedd5;
+}

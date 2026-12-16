@@ -6,11 +6,12 @@ import {
   transcribeAudio,
   submitCode,
   endInterview,
+  abandonInterview,
+  speakText,
 } from '../../services/interviewService.js';
 import VoiceRecorder from '../../components/VoiceRecorder';
 import AudioPlayer from '../../components/AudioPlayer';
 import CodeEditor from '../../components/CodeEditor';
-import CandidateWebcamHUD from '../../components/CandidateWebcamHUD';
 import AudioWaveformVisualizer from '../../components/AudioWaveformVisualizer';
 import ScheduledWaitingRoom from '../../components/ScheduledWaitingRoom';
 import { InterviewSkeleton, ErrorState, ButtonLoader, ContextualAILoader } from '../../components/common/Loading';
@@ -71,6 +72,10 @@ function InterviewPage() {
   // Live Timer for the question
   const [secondsElapsed, setSecondsElapsed] = useState(0);
   const [showClarificationHint, setShowClarificationHint] = useState(false);
+  const [voiceUnlocked, setVoiceUnlocked] = useState(() => sessionStorage.getItem('interview-voice-unlocked') === 'true');
+  const [voiceSetupLoading, setVoiceSetupLoading] = useState(false);
+  const [voiceSetupError, setVoiceSetupError] = useState('');
+  const [isRecordingAnswer, setIsRecordingAnswer] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -90,6 +95,13 @@ function InterviewPage() {
     setError(null);
     try {
       const data = await getInterview(id);
+
+      // A finished/abandoned session is read-only. Never reopen it as a live
+      // interview if a stale URL or browser history entry is used.
+      if (data.status === 'completed' || data.status === 'cancelled') {
+        navigate(`/feedback/${id}`, { replace: true });
+        return;
+      }
 
       // Scheduled interview lock check (room opens 5 minutes before scheduled start)
       if (data.isLocked) {
@@ -136,12 +148,63 @@ function InterviewPage() {
     }
   };
 
+  const unlockInterviewVoice = async () => {
+    setVoiceSetupLoading(true);
+    setVoiceSetupError('');
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const testBlob = await speakText(id, 'Voice test successful. Your interview is ready to begin.');
+      const testUrl = URL.createObjectURL(testBlob);
+      const audio = new Audio(testUrl);
+      audio.preload = 'auto';
+      await audio.play();
+      await new Promise((resolve) => {
+        audio.onended = resolve;
+        audio.onerror = resolve;
+      });
+      audio.pause();
+      URL.revokeObjectURL(testUrl);
+      sessionStorage.setItem('interview-voice-unlocked', 'true');
+      // Force the first interview question to create a fresh audio playback
+      // cycle after the setup test audio has completely finished.
+      setAudioKey((previous) => previous + 1);
+      setVoiceUnlocked(true);
+    } catch (err) {
+      setVoiceSetupError(err.response?.data?.message || 'Allow microphone access and verify ElevenLabs voice credits, then try again.');
+    } finally {
+      stream?.getTracks().forEach((track) => track.stop());
+      setVoiceSetupLoading(false);
+    }
+  };
+
   useEffect(() => {
     loadInterview();
   }, [id, location.state]);
 
   if (loading) {
     return <InterviewSkeleton />;
+  }
+
+  if (!voiceUnlocked) {
+    return (
+      <div className="interview-voice-setup">
+        <div className="interview-voice-setup-card">
+          <div className="interview-voice-setup-icon">◉</div>
+          <h1>Prepare your interview audio</h1>
+          <p>Enable your microphone and play a short ElevenLabs voice test before entering the interview.</p>
+          <div className="interview-voice-setup-steps">
+            <span><b>1</b> Microphone permission</span>
+            <span><b>2</b> ElevenLabs voice test</span>
+            <span><b>3</b> Interview question auto-play</span>
+          </div>
+          <button type="button" className="btn-primary" onClick={unlockInterviewVoice} disabled={voiceSetupLoading}>
+            {voiceSetupLoading ? 'Testing voice…' : 'Enable microphone & test voice'}
+          </button>
+          {voiceSetupError && <p className="interview-voice-setup-error">{voiceSetupError}</p>}
+        </div>
+      </div>
+    );
   }
 
   if (lockedSession) {
@@ -313,10 +376,11 @@ function InterviewPage() {
   };
 
   const handleEndInterview = async () => {
+    if (!window.confirm('End this interview now? It will be saved in history with a score of 0.')) return;
     setEnding(true);
     try {
-      await endInterview(id);
-      navigate(`/feedback/${id}`);
+      await abandonInterview(id);
+      navigate('/history');
     } catch (error) {
       toast.error('Failed to generate feedback');
     } finally {
@@ -371,15 +435,13 @@ function InterviewPage() {
             <span>Interview Hint</span>
           </button>
 
-          {currentQuestionNum >= totalQuestions && isListening && (
-            <button
-              className={`cockpit-finish-btn ${ending ? 'btn-disabled' : ''}`}
-              onClick={handleEndInterview}
-              disabled={ending}
-            >
-              {ending ? 'Generating Feedback...' : 'Finish & View Feedback'}
-            </button>
-          )}
+          <button
+            className={`cockpit-finish-btn ${ending ? 'btn-disabled' : ''}`}
+            onClick={handleEndInterview}
+            disabled={ending}
+          >
+            {ending ? 'Ending Interview...' : 'End Interview'}
+          </button>
         </div>
       </header>
 
@@ -428,19 +490,6 @@ function InterviewPage() {
               </div>
             </div>
 
-            {/* Quick action buttons on interviewer */}
-            <div className="interviewer-quick-tools">
-              {currentAudio && (
-                <button
-                  type="button"
-                  className="repeat-audio-btn"
-                  onClick={handleRepeatQuestion}
-                  title="Listen again"
-                >
-                  <BsVolumeUpFill /> Repeat Audio
-                </button>
-              )}
-            </div>
           </div>
 
           {/* AI Reactive Soundwave Visualizer */}
@@ -507,10 +556,6 @@ function InterviewPage() {
               </span>
             </div>
 
-            {/* Candidate Telepresence Camera Mirror */}
-            <div className="webcam-hud-anchor">
-              <CandidateWebcamHUD isUserSpeaking={isListening && !submitting} />
-            </div>
           </div>
 
           {/* Answer Workspace Area */}
@@ -518,20 +563,17 @@ function InterviewPage() {
             {!isCodeQuestion && (
               <div className="verbal-response-studio">
                 <div className="verbal-recorder-section">
-                  <div className="live-user-waveform">
-                    <span className="waveform-label">
-                      {isListening ? 'Candidate Voice Spectrum (Active)' : 'Microphone Ready'}
-                    </span>
-                    <AudioWaveformVisualizer
-                      mode="user"
-                      isActive={isListening && !submitting}
-                      height={48}
-                    />
-                  </div>
+                  {isRecordingAnswer && (
+                    <div className="live-user-waveform">
+                      <span className="waveform-label">Recording your answer</span>
+                      <AudioWaveformVisualizer mode="user" isActive height={48} />
+                    </div>
+                  )}
 
                   {!submitting ? (
                     <VoiceRecorder
                       onRecordingComplete={handleRecordingComplete}
+                    onRecordingStateChange={setIsRecordingAnswer}
                       disabled={isSpeaking || isThinking || submitting}
                     />
                   ) : (

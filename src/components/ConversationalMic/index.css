@@ -16,7 +16,7 @@
   width: 64px;
   height: 64px;
   border-radius: 50%;
-  background-color: #2563eb;
+  background-color: #EA580C;
   color: #ffffff;
   border: none;
   cursor: pointer;
@@ -31,7 +31,7 @@
 }
 
 .cm-mic-active {
-  background-color: #1d4ed8;
+  background-color: #EA580C;
 }
 
 .cm-mic-icon {
@@ -49,7 +49,7 @@
 }
 
 .cm-status-listening {
-  color: #2563eb;
+  color: #EA580C;
   font-weight: 600;
 }
 
@@ -113,7 +113,7 @@
 }
 
 .cm-submit-btn {
-  background-color: #2563eb;
+  background-color: #EA580C;
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -130,8 +130,8 @@
 
 .cm-speak-again-btn {
   background-color: #ffffff;
-  color: #2563eb;
-  border: 1px solid #2563eb;
+  color: #EA580C;
+  border: 1px solid #EA580C;
   border-radius: 8px;
   padding: 10px 24px;
   font-family: 'Roboto', sans-serif;
@@ -140,7 +140,7 @@
 }
 
 .cm-start-btn {
-  background-color: #2563eb;
+  background-color: #EA580C;
   color: #ffffff;
   border: none;
   border-radius: 8px;

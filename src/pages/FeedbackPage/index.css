@@ -66,13 +66,13 @@
 .verdict-senior {
   background: rgba(6, 182, 212, 0.15);
   border: 1px solid rgba(6, 182, 212, 0.35);
-  color: #22d3ee;
+  color: #EA580C;
 }
 
 .verdict-mid {
   background: rgba(99, 102, 241, 0.15);
   border: 1px solid rgba(99, 102, 241, 0.35);
-  color: #a5b4fc;
+  color: #FED7AA;
 }
 
 .verdict-dev {
@@ -418,4 +418,96 @@
   gap: 16px;
   padding-top: 16px;
   flex-wrap: wrap;
+}
+
+/* Clean report treatment for the orange/white light theme. The original
+   report surfaces used dark glass colors, which made transcript text nearly
+   disappear in light mode. */
+[data-theme="light"] .feedback-debrief-page {
+  background: #ffffff;
+}
+
+[data-theme="light"] .executive-scorecard-hero,
+[data-theme="light"] .insight-card,
+[data-theme="light"] .assessment-card,
+[data-theme="light"] .rewind-item-card {
+  background: #ffffff;
+  border-color: #e7e0da;
+  box-shadow: 0 8px 24px rgba(41, 37, 36, 0.06);
+}
+
+[data-theme="light"] .executive-scorecard-hero {
+  background: #fffaf5;
+}
+
+[data-theme="light"] .score-track {
+  stroke: #eaded5;
+}
+
+[data-theme="light"] .copy-summary-btn {
+  background: #ffffff;
+  border-color: #d8cec6;
+  color: #292524;
+}
+
+[data-theme="light"] .copy-summary-btn:hover {
+  background: #fff7ed;
+  border-color: #ea580c;
+  color: #c2410c;
+}
+
+[data-theme="light"] .debrief-target-role strong,
+[data-theme="light"] .section-icon,
+[data-theme="light"] .assessment-icon,
+[data-theme="light"] .rewind-index-pill {
+  color: #c2410c;
+}
+
+[data-theme="light"] .verdict-senior,
+[data-theme="light"] .verdict-mid,
+[data-theme="light"] .verdict-dev {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  color: #9a3412;
+}
+
+[data-theme="light"] .rewind-candidate-answer {
+  background: #fffaf5;
+  border: 1px solid #fed7aa;
+  border-left: 3px solid #ea580c;
+}
+
+[data-theme="light"] .candidate-answer-tag {
+  color: #9a3412;
+}
+
+[data-theme="light"] .candidate-answer-body,
+[data-theme="light"] .rewind-candidate-answer.skipped {
+  color: #44403c;
+}
+
+[data-theme="light"] .rewind-question-text,
+[data-theme="light"] .assessment-text,
+[data-theme="light"] .insight-list-item {
+  color: #44403c;
+}
+
+@media (max-width: 640px) {
+  .feedback-debrief-page {
+    padding: 16px 12px 40px;
+  }
+
+  .executive-scorecard-hero {
+    padding: 22px 18px;
+  }
+
+  .debrief-hero-title {
+    font-size: 26px;
+  }
+
+  .hero-share-actions > button,
+  .feedback-actions-bar > button {
+    width: 100%;
+    justify-content: center;
+  }
 }

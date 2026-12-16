@@ -17,7 +17,7 @@ import {
   BsPlayCircleFill,
   BsFilterLeft,
 } from 'react-icons/bs';
-import { CardSkeleton, ErrorState, ButtonLoader } from '../../components/common/Loading';
+import { CardSkeleton, ErrorState, ButtonLoader, ThreeDotLoader } from '../../components/common/Loading';
 import toast from 'react-hot-toast';
 import './index.css';
 
@@ -31,6 +31,7 @@ function HistoryPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [totalEntries, setTotalEntries] = useState(0);
+  const [summary, setSummary] = useState({ total: 0, completed: 0, averageScore: 0 });
 
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('all');
@@ -41,10 +42,11 @@ function HistoryPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await getHistory(page, ITEMS_PER_PAGE);
+      const data = await getHistory(page, ITEMS_PER_PAGE, searchQuery, activeFilter);
       setInterviews(data.entries || []);
       setTotalPages(data.totalPages || 1);
       setTotalEntries(data.totalEntries || 0);
+      setSummary(data.summary || { total: 0, completed: 0, averageScore: 0 });
     } catch (err) {
       setError(err.message || 'Failed to load interview history records.');
       toast.error('Failed to load interview history');
@@ -55,13 +57,13 @@ function HistoryPage() {
 
   useEffect(() => {
     loadHistory();
-  }, [page]);
+  }, [page, searchQuery, activeFilter]);
 
   const handleDelete = async (id) => {
     try {
       await deleteHistoryItem(id);
-      setInterviews((prev) => prev.filter((item) => item._id !== id));
-      setTotalEntries((prev) => Math.max(0, prev - 1));
+      if (interviews.length === 1 && page > 1) setPage(page - 1);
+      else loadHistory();
       toast.success('Interview deleted');
     } catch (error) {
       toast.error('Failed to delete interview');
@@ -79,6 +81,7 @@ function HistoryPage() {
       setInterviews([]);
       setTotalEntries(0);
       setTotalPages(1);
+      setSummary({ total: 0, completed: 0, averageScore: 0 });
       toast.success('All history cleared successfully');
     } catch (error) {
       toast.error('Failed to clear history');
@@ -88,30 +91,22 @@ function HistoryPage() {
   };
 
   const handleCardClick = (interview) => {
-    if (interview.status === 'completed') {
+    if (interview.status === 'completed' || interview.status === 'cancelled') {
       navigate(`/feedback/${interview._id}`);
     } else {
       navigate(`/interview/${interview._id}`);
     }
   };
 
-  // Filtered List
-  const filteredInterviews = interviews.filter((item) => {
-    const matchesSearch = item.role?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.resumeText?.toLowerCase().includes(searchQuery.toLowerCase());
-
-    if (activeFilter === 'completed') return matchesSearch && item.status === 'completed';
-    if (activeFilter === 'in_progress') return matchesSearch && item.status !== 'completed';
-    return matchesSearch;
-  });
-
-  const completedCount = interviews.filter((i) => i.status === 'completed').length;
-  const inProgressCount = interviews.filter((i) => i.status !== 'completed').length;
-  
-  const validScores = interviews.filter((i) => typeof i.overallScore === 'number');
-  const avgScore = validScores.length > 0
-    ? Math.round(validScores.reduce((sum, i) => sum + i.overallScore, 0) / validScores.length)
-    : 0;
+  const filteredInterviews = interviews;
+  const completedCount = summary.completed;
+  const inProgressCount = summary.total - summary.completed;
+  const avgScore = summary.averageScore;
+  const achievements = [
+    { label: 'First practice session', reached: summary.total >= 1 },
+    { label: 'First completed interview', reached: summary.completed >= 1 },
+    { label: 'Five completed interviews', reached: summary.completed >= 5 },
+  ];
 
   return (
     <div className="history-page">
@@ -139,13 +134,14 @@ function HistoryPage() {
         </div>
 
         {/* Mini KPI Summary Strip */}
+        <h2 className="history-section-title">Practice progress</h2>
         <div className="history-summary-strip glass-card">
           <div className="strip-item">
             <div className="strip-icon-box blue">
               <BsClockHistory />
             </div>
             <div className="strip-info">
-              <span className="strip-val">{totalEntries}</span>
+              <span className="strip-val">{loading ? <ThreeDotLoader label="Loading sessions" /> : totalEntries}</span>
               <span className="strip-lbl">Total Practice Sessions</span>
             </div>
           </div>
@@ -157,7 +153,7 @@ function HistoryPage() {
               <BsCheckCircleFill />
             </div>
             <div className="strip-info">
-              <span className="strip-val">{completedCount}</span>
+              <span className="strip-val">{loading ? <ThreeDotLoader label="Loading completed interviews" /> : completedCount}</span>
               <span className="strip-lbl">Completed Reports</span>
             </div>
           </div>
@@ -169,7 +165,7 @@ function HistoryPage() {
               <BsTrophyFill />
             </div>
             <div className="strip-info">
-              <span className="strip-val">{avgScore}/100</span>
+              <span className="strip-val">{loading ? <ThreeDotLoader label="Loading average score" /> : `${avgScore}/100`}</span>
               <span className="strip-lbl">Average Score</span>
             </div>
           </div>
@@ -181,9 +177,9 @@ function HistoryPage() {
             <BsSearch className="search-icon" />
             <input
               type="text"
-              placeholder="Search by role or tech stack..."
+              placeholder="Search by role..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => { setPage(1); setSearchQuery(e.target.value); }}
               className="history-search-input"
             />
           </div>
@@ -191,19 +187,22 @@ function HistoryPage() {
           <div className="history-filter-tabs">
             <button
               className={`history-tab ${activeFilter === 'all' ? 'active' : ''}`}
-              onClick={() => setActiveFilter('all')}
+              aria-pressed={activeFilter === 'all'}
+              onClick={() => { setPage(1); setActiveFilter('all'); }}
             >
-              All ({interviews.length})
+              All ({summary.total})
             </button>
             <button
               className={`history-tab ${activeFilter === 'completed' ? 'active' : ''}`}
-              onClick={() => setActiveFilter('completed')}
+              aria-pressed={activeFilter === 'completed'}
+              onClick={() => { setPage(1); setActiveFilter('completed'); }}
             >
               Completed ({completedCount})
             </button>
             <button
               className={`history-tab ${activeFilter === 'in_progress' ? 'active' : ''}`}
-              onClick={() => setActiveFilter('in_progress')}
+              aria-pressed={activeFilter === 'in_progress'}
+              onClick={() => { setPage(1); setActiveFilter('in_progress'); }}
             >
               In Progress ({inProgressCount})
             </button>
@@ -212,10 +211,13 @@ function HistoryPage() {
 
         {/* Grid Content */}
         {loading ? (
-          <div className="history-cards-grid">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-              <CardSkeleton key={n} />
-            ))}
+          <div aria-busy="true">
+            <ThreeDotLoader label="Loading interview history" className="history-loading-dots" />
+            <div className="history-cards-grid">
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <CardSkeleton key={n} />
+              ))}
+            </div>
           </div>
         ) : error ? (
           <ErrorState
@@ -230,10 +232,10 @@ function HistoryPage() {
               <BsFilterLeft />
             </div>
             <h3 className="empty-title">
-              {searchQuery ? 'No matching history records' : 'No mock interviews yet'}
+              {searchQuery || activeFilter !== 'all' ? 'No matching history records' : 'No mock interviews yet'}
             </h3>
             <p className="empty-desc">
-              {searchQuery
+              {searchQuery || activeFilter !== 'all'
                 ? 'Try broadening your search query or switching filter tabs.'
                 : 'Start your first AI mock interview session to build your evaluation records.'}
             </p>
@@ -283,6 +285,19 @@ function HistoryPage() {
             )}
           </>
         )}
+
+        {!loading && !error && <section className="history-achievements" aria-labelledby="history-achievements-title">
+          <h2 id="history-achievements-title" className="history-section-title">Achievements</h2>
+          <div className="history-achievement-grid">
+            {achievements.map(({ label, reached }) => (
+              <div key={label} className={`history-achievement ${reached ? 'unlocked' : ''}`}>
+                <BsTrophyFill aria-hidden="true" />
+                <span>{label}</span>
+                <strong>{reached ? 'Unlocked' : 'Not yet'}</strong>
+              </div>
+            ))}
+          </div>
+        </section>}
       </div>
     </div>
   );

@@ -4,7 +4,7 @@
 // Reference: Axios POST/GET requests - reference-javascript.md
 // ============================================
 
-import API from './api.js';
+import API, { dedupeGet } from './api.js';
 
 const register = async (name, email, password) => {
   const response = await API.post('/auth/register', { name, email, password });
@@ -17,7 +17,7 @@ const emailLogin = async (email, password) => {
 };
 
 const getMe = async () => {
-  const response = await API.get('/auth/me');
+  const response = await dedupeGet('/auth/me');
   return response.data.data;
 };
 

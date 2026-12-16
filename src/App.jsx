@@ -48,7 +48,7 @@ function App() {
 
   return (
     <div className="app-shell">
-      <div key={location.pathname} className="page-route-transition">
+      <div className="page-route-transition">
         <Routes location={location}>
         <Route path="/" element={<RootRoute />} />
         <Route path="/landing" element={<LandingPage />} />

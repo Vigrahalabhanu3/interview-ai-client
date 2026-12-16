@@ -439,38 +439,6 @@ function LandingPage() {
             </div>
           </div>
 
-          <div className="scorecard-panel">
-            <div className="scorecard-panel-head">
-              <div>
-                <p className="score-panel-label">Session Verdict</p>
-                <h4 className="score-panel-role">Backend Systems Round</h4>
-              </div>
-              <div className="score-panel-verdict">Strong Hire</div>
-            </div>
-            <div className="score-bars">
-              {[
-                { label: 'Technical Accuracy', pct: 92, color: '#1e40af' },
-                { label: 'Code & Complexity', pct: 88, color: '#059669' },
-                { label: 'Communication Clarity', pct: 85, color: '#d97706' },
-              ].map((bar) => (
-                <div key={bar.label} className="score-bar-row">
-                  <div className="score-bar-meta">
-                    <span>{bar.label}</span>
-                    <strong>{bar.pct}%</strong>
-                  </div>
-                  <div className="score-bar-track">
-                    <div
-                      className="score-bar-fill"
-                      style={{
-                        width: scoreVisible ? `${bar.pct}%` : '0%',
-                        backgroundColor: bar.color,
-                      }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
 

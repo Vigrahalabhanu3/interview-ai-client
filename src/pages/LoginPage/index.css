@@ -12,7 +12,7 @@
 /* ---- Left Panel (50% Desktop) ---- */
 .auth-left-panel {
   width: 48%;
-  background: linear-gradient(160deg, #0f172a 0%, #1e3a8a 60%, #1e40af 100%);
+  background: linear-gradient(160deg, #0f172a 0%, #c2410c 60%, #EA580C 100%);
   color: #ffffff;
   padding: 40px 48px;
   display: flex;
@@ -66,7 +66,7 @@
 .auth-brand-icon-sm {
   width: 32px;
   height: 32px;
-  background: #1e40af;
+  background: #EA580C;
   border: none;
   font-size: 14px;
 }
@@ -111,7 +111,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #bfdbfe;
+  color: #FED7AA;
   background: rgba(255, 255, 255, 0.1);
   padding: 5px 12px;
   border-radius: 9999px;
@@ -128,7 +128,7 @@
 
 .auth-left-desc {
   font-size: 15px;
-  color: #dbeafe;
+  color: #FED7AA;
   line-height: 1.65;
   margin-bottom: 32px;
 }
@@ -180,7 +180,7 @@
   align-items: center;
   gap: 8px;
   font-size: 12.5px;
-  color: #bfdbfe;
+  color: #FED7AA;
   position: relative;
   z-index: 1;
 }
@@ -220,10 +220,10 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: #1e40af;
+  color: #EA580C;
   padding: 6px 12px;
   border-radius: 8px;
-  background: #eff6ff;
+  background: #FFF3E7;
 }
 
 .auth-form-container {
@@ -270,7 +270,7 @@
   left: 0;
   width: 50%;
   height: 2.5px;
-  background: #1e40af;
+  background: #EA580C;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   z-index: 2;
 }
@@ -296,7 +296,7 @@
 }
 
 .auth-tab.active {
-  color: #1e40af;
+  color: #EA580C;
   background: #ffffff;
 }
 
@@ -353,7 +353,7 @@
 }
 
 .auth-input:focus {
-  border-color: #1e40af;
+  border-color: #EA580C;
   box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
 }
 
@@ -364,7 +364,7 @@
 .auth-submit-btn {
   width: 100%;
   padding: 13px;
-  background: #1e40af;
+  background: #EA580C;
   color: #ffffff;
   border-radius: 10px;
   font-size: 15px;
@@ -374,7 +374,7 @@
 }
 
 .auth-submit-btn:hover:not(:disabled) {
-  background: #1e3a8a;
+  background: #c2410c;
   transform: translateY(-1px);
 }
 
@@ -382,16 +382,16 @@
   width: 100%;
   padding: 11px;
   background: #f8fafc;
-  color: #1e40af;
-  border: 1px dashed #93c5fd;
+  color: #EA580C;
+  border: 1px dashed #FED7AA;
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
 }
 
 .auth-demo-btn:hover {
-  background: #eff6ff;
-  border-color: #1e40af;
+  background: #FFF3E7;
+  border-color: #EA580C;
 }
 
 .auth-trust-row {

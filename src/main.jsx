@@ -12,6 +12,8 @@ import App from './App.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import './App.css';
 
+document.documentElement.dataset.theme = localStorage.getItem('interview-theme') === 'dark' ? 'dark' : 'light';
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>

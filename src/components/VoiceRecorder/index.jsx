@@ -5,7 +5,7 @@ import './index.css';
 
 const MAX_RECORD_TIME = 300;
 
-function VoiceRecorder({ onRecordingComplete, disabled }) {
+function VoiceRecorder({ onRecordingComplete, onRecordingStateChange, disabled }) {
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
   const [mediaRecorder, setMediaRecorder] = useState(null);
@@ -86,6 +86,7 @@ function VoiceRecorder({ onRecordingComplete, disabled }) {
       recorder.start();
       setMediaRecorder(recorder);
       setIsRecording(true);
+      onRecordingStateChange?.(true);
       setRecordingTime(0);
     } catch (error) {
       console.error('Microphone access error:', error.message);
@@ -100,6 +101,7 @@ function VoiceRecorder({ onRecordingComplete, disabled }) {
       mediaRecorder.stop();
     }
     setIsRecording(false);
+    onRecordingStateChange?.(false);
   };
 
   const handleSubmit = () => {

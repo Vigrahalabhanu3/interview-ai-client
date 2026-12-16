@@ -6,6 +6,7 @@ import { calculateStreak } from '../../utils/streakUtils.js';
 import { MdLogout, MdMenu } from 'react-icons/md';
 import { FaUserCircle } from 'react-icons/fa';
 import { BsFire } from 'react-icons/bs';
+import { BsMoon, BsSun } from 'react-icons/bs';
 import './index.css';
 
 function Navbar({ onToggleSidebar }) {
@@ -14,9 +15,19 @@ function Navbar({ onToggleSidebar }) {
   const location = useLocation();
 
   const [streakInfo, setStreakInfo] = useState({ currentStreak: 0, practicedToday: false });
+  const [theme, setTheme] = useState(() => localStorage.getItem('interview-theme') || 'light');
 
   useEffect(() => {
-    if (!user) return;
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('interview-theme', theme);
+  }, [theme]);
+
+  useEffect(() => {
+    // The navbar is mounted on every protected route, but history is not a
+    // global dependency. Only pages that actually display streak/history
+    // data may request it; setup, live interview, and feedback stay quiet.
+    const historyPages = ['/', '/dashboard', '/history', '/profile'];
+    if (!user || !historyPages.includes(location.pathname)) return;
     const fetchStreak = async () => {
       try {
         const historyData = await getHistory(1, 100);
@@ -37,6 +48,7 @@ function Navbar({ onToggleSidebar }) {
   const getPageTitle = () => {
     switch (location.pathname) {
       case '/':
+      case '/dashboard':
         return 'Dashboard Overview';
       case '/setup':
         return 'Configure Mock Interview';
@@ -57,6 +69,7 @@ function Navbar({ onToggleSidebar }) {
         <button
           className="sidebar-toggle-btn"
           onClick={onToggleSidebar}
+          aria-controls="candidate-navigation"
           aria-label="Toggle Navigation Sidebar"
         >
           <MdMenu className="toggle-icon" />
@@ -68,6 +81,10 @@ function Navbar({ onToggleSidebar }) {
       </div>
 
       <div className="top-navbar-right">
+        <button type="button" className="theme-toggle-btn" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`} title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}>
+          {theme === 'light' ? <BsMoon /> : <BsSun />}
+          <span>{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
+        </button>
         {user && (
           <div className="user-profile-widget">
             <div

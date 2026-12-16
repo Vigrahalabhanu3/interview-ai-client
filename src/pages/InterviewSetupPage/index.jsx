@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   uploadResume,
@@ -75,6 +75,9 @@ function InterviewSetupPage() {
   const location = useLocation();
 
   const [step, setStep] = useState(1);
+  const [maxReachedStep, setMaxReachedStep] = useState(1);
+  const stepSectionRef = useRef(null);
+  const firstStepRender = useRef(true);
   const [selectedRole, setSelectedRole] = useState(location.state?.presetRole || '');
   const [selectedDifficulty, setSelectedDifficulty] = useState('medium');
   const [resumeText, setResumeText] = useState('');
@@ -152,6 +155,20 @@ function InterviewSetupPage() {
   }, [location.state]);
 
   useEffect(() => {
+    if (firstStepRender.current) {
+      firstStepRender.current = false;
+      return undefined;
+    }
+    const frame = requestAnimationFrame(() => {
+      stepSectionRef.current?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [step]);
+
+  useEffect(() => {
     const loadResume = async () => {
       try {
         const data = await getResume();
@@ -226,7 +243,9 @@ function InterviewSetupPage() {
       toast.error('Please select an interview role.');
       return;
     }
-    setStep((prev) => Math.min(prev + 1, 3));
+    const nextStep = Math.min(step + 1, 3);
+    setMaxReachedStep((previous) => Math.max(previous, nextStep));
+    setStep(nextStep);
   };
 
   const handleBack = () => {
@@ -261,38 +280,38 @@ function InterviewSetupPage() {
 
         {/* Wizard Step Progress Indicator */}
         <div className="setup-wizard-nav glass-card">
-          <div className={`wizard-step ${step >= 1 ? 'active' : ''}`} onClick={() => setStep(1)}>
+          <button type="button" className={`wizard-step ${step === 1 ? 'active' : ''} ${selectedRole ? 'selected' : ''} ${step > 1 ? 'completed' : ''}`} aria-current={step === 1 ? 'step' : undefined} onClick={() => setStep(1)}>
             <div className="step-number">1</div>
             <div className="step-info">
               <span className="step-label">Target Role</span>
               <span className="step-val">{selectedRole || 'Select Role'}</span>
             </div>
-          </div>
+          </button>
 
-          <div className="wizard-connector" />
+          <div className={`wizard-connector ${step > 1 ? 'filled' : ''}`} aria-hidden="true" />
 
-          <div className={`wizard-step ${step >= 2 ? 'active' : ''}`} onClick={() => selectedRole && setStep(2)}>
+          <button type="button" className={`wizard-step ${step === 2 ? 'active selected' : ''} ${step > 2 ? 'completed selected' : ''}`} aria-current={step === 2 ? 'step' : undefined} disabled={maxReachedStep < 2} onClick={() => setStep(2)}>
             <div className="step-number">2</div>
             <div className="step-info">
               <span className="step-label">Difficulty</span>
               <span className="step-val">{selectedDifficulty.toUpperCase()}</span>
             </div>
-          </div>
+          </button>
 
-          <div className="wizard-connector" />
+          <div className={`wizard-connector ${step > 2 ? 'filled' : ''}`} aria-hidden="true" />
 
-          <div className={`wizard-step ${step >= 3 ? 'active' : ''}`} onClick={() => selectedRole && setStep(3)}>
+          <button type="button" className={`wizard-step ${step === 3 ? 'active' : ''} ${step === 3 && resumeText ? 'selected' : ''}`} aria-current={step === 3 ? 'step' : undefined} disabled={maxReachedStep < 3} onClick={() => setStep(3)}>
             <div className="step-number">3</div>
             <div className="step-info">
               <span className="step-label">Resume Data</span>
               <span className="step-val">{resumeFileName ? 'Uploaded' : 'Pending'}</span>
             </div>
-          </div>
+          </button>
         </div>
 
         {/* STEP 1: ROLE SELECTION */}
         {step === 1 && (
-          <div className="setup-step-section animate-fade-in">
+          <div ref={stepSectionRef} className="setup-step-section animate-fade-in">
             <div className="section-header-box">
               <h2 className="step-heading">Step 1: Choose Your Interview Role</h2>
               <span className="step-subheading">Select the engineering discipline or specialization for your interview.</span>
@@ -303,10 +322,11 @@ function InterviewSetupPage() {
                 const RoleIcon = ROLE_ICONS[role.id] || BsDisplay;
                 const isSelected = selectedRole === role.title;
                 return (
-                  <div
+                  <button type="button"
                     key={role.id}
                     className={`role-card glass-card ${isSelected ? 'selected' : ''}`}
                     onClick={() => setSelectedRole(role.title)}
+                    aria-pressed={isSelected}
                   >
                     {isSelected && (
                       <div className="selected-badge">
@@ -318,7 +338,7 @@ function InterviewSetupPage() {
                     </div>
                     <h3 className="role-card-title">{role.title}</h3>
                     <p className="role-card-desc">{role.description}</p>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -327,7 +347,7 @@ function InterviewSetupPage() {
 
         {/* STEP 2: DIFFICULTY SELECTION */}
         {step === 2 && (
-          <div className="setup-step-section animate-fade-in">
+          <div ref={stepSectionRef} className="setup-step-section animate-fade-in">
             <div className="section-header-box">
               <h2 className="step-heading">Step 2: Select Difficulty & Question Volume</h2>
               <span className="step-subheading">Adjust session depth based on your preparation goals.</span>
@@ -337,10 +357,11 @@ function InterviewSetupPage() {
               {DIFFICULTY_LEVELS.map((level) => {
                 const isSelected = selectedDifficulty === level.id;
                 return (
-                  <div
+                  <button type="button"
                     key={level.id}
                     className={`difficulty-card glass-card ${isSelected ? 'selected' : ''}`}
                     onClick={() => setSelectedDifficulty(level.id)}
+                    aria-pressed={isSelected}
                   >
                     {isSelected && (
                       <div className="selected-badge">
@@ -354,7 +375,7 @@ function InterviewSetupPage() {
                       <span className="pill time-pill">{DURATION_ESTIMATES[level.id]}</span>
                     </div>
                     <p className="difficulty-desc">{level.description}</p>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -363,7 +384,7 @@ function InterviewSetupPage() {
 
         {/* STEP 3: RESUME UPLOAD */}
         {step === 3 && (
-          <div className="setup-step-section animate-fade-in">
+          <div ref={stepSectionRef} className="setup-step-section animate-fade-in">
             <div className="section-header-box">
               <h2 className="step-heading">Step 3: Attach Your Resume</h2>
               <span className="step-subheading">Upload your PDF resume so the AI can extract your relevant projects and tech stack.</span>
@@ -439,48 +460,24 @@ function InterviewSetupPage() {
                       onChange={(e) => setScheduledDateTime(e.target.value)}
                       className="schedule-input"
                     />
-                    <div style={{ display: 'flex', gap: '8px', marginTop: '6px' }}>
+                    <div className="schedule-quick-times">
                       <button
                         type="button"
-                        style={{
-                          background: 'rgba(99, 102, 241, 0.15)',
-                          border: '1px solid rgba(99, 102, 241, 0.3)',
-                          color: '#a5b4fc',
-                          fontSize: '11px',
-                          padding: '4px 8px',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                        }}
+                        className="schedule-quick-btn"
                         onClick={() => setScheduledDateTime(getTomorrowDefaultDateTime(1, 10))}
                       >
                         Tomorrow 10 AM
                       </button>
                       <button
                         type="button"
-                        style={{
-                          background: 'rgba(99, 102, 241, 0.15)',
-                          border: '1px solid rgba(99, 102, 241, 0.3)',
-                          color: '#a5b4fc',
-                          fontSize: '11px',
-                          padding: '4px 8px',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                        }}
+                        className="schedule-quick-btn"
                         onClick={() => setScheduledDateTime(getTomorrowDefaultDateTime(1, 14))}
                       >
                         Tomorrow 2 PM
                       </button>
                       <button
                         type="button"
-                        style={{
-                          background: 'rgba(99, 102, 241, 0.15)',
-                          border: '1px solid rgba(99, 102, 241, 0.3)',
-                          color: '#a5b4fc',
-                          fontSize: '11px',
-                          padding: '4px 8px',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                        }}
+                        className="schedule-quick-btn"
                         onClick={() => setScheduledDateTime(getTomorrowDefaultDateTime(2, 10))}
                       >
                         In 2 Days

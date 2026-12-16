@@ -1,7 +1,7 @@
-import API from './api.js';
+import API, { dedupeGet } from './api.js';
 
-const getHistory = async (page = 1, limit = 10) => {
-    const response = await API.get(`/history?page=${page}&limit=${limit}`);
+const getHistory = async (page = 1, limit = 10, search = '', status = 'all') => {
+    const response = await dedupeGet('/history', { params: { page, limit, search, status } });
     return response.data.data;
 };
 

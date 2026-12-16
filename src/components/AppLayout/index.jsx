@@ -1,10 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import Sidebar from '../Sidebar';
 import Navbar from '../Navbar';
 import './index.css';
 
 function AppLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    document.querySelector('.app-content-area')?.scrollTo(0, 0);
+  }, [pathname]);
 
   const toggleSidebar = () => {
     setSidebarOpen((prev) => !prev);

@@ -376,6 +376,7 @@ function InterviewSetupPage() {
                         <BsCheckCircleFill />
                       </div>
                     )}
+                    <span className="difficulty-duration-badge">{level.warmup}</span>
                     {DIFFICULTY_ICONS[level.id]}
                     <h3 className="difficulty-title">{level.label}</h3>
                     <div className="difficulty-pills">
@@ -383,6 +384,12 @@ function InterviewSetupPage() {
                       <span className="pill time-pill">{DURATION_ESTIMATES[level.id]}</span>
                     </div>
                     <p className="difficulty-desc">{level.description}</p>
+                    <div className="question-type-list" aria-label={`${level.questions} question types`}>
+                      <span className="question-type-heading">Question mix ({level.questions})</span>
+                      {level.questionTypes.map((type, index) => (
+                        <span className="question-type-item" key={type}><b>{index + 1}</b>{type}</span>
+                      ))}
+                    </div>
                   </button>
                 );
               })}

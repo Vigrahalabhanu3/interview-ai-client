@@ -62,6 +62,24 @@ function Navbar({ onToggleSidebar, isInterview = false }) {
     }
   };
 
+  const getMobilePageTitle = () => {
+    switch (location.pathname) {
+      case '/':
+      case '/dashboard':
+        return 'Dashboard';
+      case '/setup':
+        return 'Start Interview';
+      case '/history':
+        return 'Interview History';
+      case '/profile':
+        return 'My Profile';
+      default:
+        if (location.pathname.startsWith('/interview/')) return 'Live Interview';
+        if (location.pathname.startsWith('/feedback/')) return 'Interview Results';
+        return 'AI Interview';
+    }
+  };
+
   return (
     <header className="top-navbar">
       <div className="top-navbar-left">
@@ -75,7 +93,8 @@ function Navbar({ onToggleSidebar, isInterview = false }) {
         </button>}
 
         <div className="top-page-title-group">
-          <span className="page-title">{getPageTitle()}</span>
+          <span className="page-title page-title-desktop">{getPageTitle()}</span>
+          <span className="page-title page-title-mobile">{getMobilePageTitle()}</span>
         </div>
       </div>
 

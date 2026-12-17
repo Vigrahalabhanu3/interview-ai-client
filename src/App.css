@@ -1280,3 +1280,31 @@ html, body, #root { background-color: var(--bg-primary); }
   background-image: none;
 }
 .app-layout .history-page .interview-card.card-scheduled .badge-scheduled { background: var(--bg-secondary); border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+/* Phone layout: keep the interview steps visible without consuming the screen. */
+@media (max-width: 640px) {
+  .app-layout .top-navbar .page-title-desktop { display: none; }
+  .app-layout .top-navbar .page-title-mobile { display: block; }
+  .app-layout .setup-page .setup-wrapper { gap: 20px; }
+  .app-layout .setup-page .setup-wizard-nav { padding: 12px 14px; border-radius: 20px; }
+  .app-layout .setup-page .wizard-step { min-height: 44px; padding: 4px 6px; gap: 10px; border-radius: 12px; }
+  .app-layout .setup-page .wizard-step .step-number { width: 30px; height: 30px; flex-basis: 30px; font-size: 13px; }
+  .app-layout .setup-page .wizard-step .step-label { font-size: 10px; }
+  .app-layout .setup-page .wizard-step .step-val { font-size: 12px; }
+  .app-layout .setup-page .wizard-connector { flex-basis: 10px; height: 10px; margin: 1px 0 1px 21px; }
+  .app-layout .setup-page .roles-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .app-layout .setup-page :is(.role-card, .difficulty-card) { padding: 18px; border-radius: 22px; }
+  .app-layout .setup-page :is(.role-card, .difficulty-card) .selected-badge { top: 16px; right: 16px; }
+  .app-layout .profile-page .profile-user-email { min-width: 0; overflow-wrap: anywhere; }
+}
+
+@media (min-width: 360px) and (max-width: 520px) {
+  .app-layout .home-dashboard .dashboard-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .app-layout .home-dashboard .dashboard-score-card,
+  .app-layout .home-dashboard .dashboard-metric-card:last-child { grid-column: 1 / -1; }
+  .app-layout .home-dashboard .dashboard-metric-card { min-height: 126px; padding: 16px; }
+}
+
+@media (max-width: 359px) {
+  .app-layout .home-dashboard .dashboard-metric-card { min-height: 112px; padding: 16px; }
+}

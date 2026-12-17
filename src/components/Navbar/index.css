@@ -58,6 +58,8 @@
   letter-spacing: 0.2px;
 }
 
+.page-title-mobile { display: none; }
+
 .top-navbar-right {
   display: flex;
   align-items: center;
@@ -168,6 +170,9 @@
   .page-title {
     font-size: 15px;
   }
+
+  .page-title-desktop { display: none; }
+  .page-title-mobile { display: block; }
 
   .user-display-name {
     display: none;

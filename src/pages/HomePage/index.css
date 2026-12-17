@@ -222,32 +222,27 @@
 .dashboard-recent,
 .dashboard-empty {
   box-shadow: none;
-  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
 }
 
 .dashboard-score-card {
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--border-subtle);
-  border-radius: 0;
-  padding: 8px 0 24px;
+  background: var(--bg-card);
+  padding: 24px 28px;
 }
 
 .dashboard-overview {
-  gap: 0;
-  border-bottom: 1px solid var(--border-subtle);
+  gap: 16px;
 }
 
 .dashboard-metric-card {
   min-height: 116px;
-  border: 0;
-  border-right: 1px solid var(--border-subtle);
-  border-radius: 0;
-  padding: 18px 20px 18px 0;
+  background: var(--bg-card);
+  padding: 22px 24px;
 }
 
 .dashboard-metric-card + .dashboard-metric-card {
-  padding-left: 20px;
+  padding-left: 24px;
 }
 
 .dashboard-recent {
@@ -270,6 +265,6 @@
   .dashboard-metric-card + .dashboard-metric-card {
     border-right: 0;
     border-bottom: 1px solid var(--border-subtle);
-    padding: 16px 0;
+    padding: 20px 22px;
   }
 }

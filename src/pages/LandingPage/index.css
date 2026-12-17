@@ -177,10 +177,23 @@
 
 .landing-mobile-actions {
   display: flex;
+  align-items: center;
   gap: 10px;
   margin-top: 8px;
   padding-top: 12px;
   border-top: 1px solid #e2e8f0;
+}
+
+.landing-mobile-actions .btn-outline,
+.landing-mobile-actions .landing-mobile-start {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+.landing-mobile-actions .landing-mobile-start {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 /* ---- 2-Column Split Hero ---- */
@@ -817,7 +830,8 @@
   .hero-split-section { padding: 32px 16px 48px; }
   .hero-split-container { gap: 32px; }
   .hero-split-ctas { flex-direction: column; }
-  .hero-split-ctas button { width: 100%; }
+  .hero-split-ctas button { width: min(100%, 240px); align-self: center; }
+  .hero-split-ctas .btn-primary-lg { min-height: 44px; padding: 10px 18px; font-size: 14px; }
   .cockpit-topbar { padding: 10px 12px; }
   .cockpit-voice-body { padding: 16px; text-align: left; }
   .sim-code-editor { font-size: 11px; padding: 14px; }

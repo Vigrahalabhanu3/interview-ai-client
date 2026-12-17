@@ -223,8 +223,7 @@ function LandingPage() {
               </button>
               <button
                 type="button"
-                className="btn-primary"
-                style={{ flex: 1 }}
+                className="btn-primary landing-mobile-start"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   navigate('/login?mode=signup');

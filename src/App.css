@@ -62,6 +62,8 @@
 html {
   scroll-behavior: smooth;
   color-scheme: light;
+  /* Remove the browser's blue touch flash; keyboard focus stays visible below. */
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {

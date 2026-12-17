@@ -89,8 +89,8 @@ const abandonInterview = async (interviewId) => {
     return response.data.data;
 };
 
-const speakText = async (interviewId, text) => {
-    const response = await API.post(`/interview/${interviewId}/speak`, { text }, { responseType: 'blob' });
+const speakText = async (interviewId, text, voiceGender = 'female') => {
+    const response = await API.post(`/interview/${interviewId}/speak`, { text, voiceGender }, { responseType: 'blob' });
     return response.data;
 };
 

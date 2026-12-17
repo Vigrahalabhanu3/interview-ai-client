@@ -77,6 +77,7 @@ function InterviewPage() {
   const [voiceUnlocked, setVoiceUnlocked] = useState(false);
   const [voiceSetupLoading, setVoiceSetupLoading] = useState(false);
   const [voiceSetupError, setVoiceSetupError] = useState('');
+  const [voiceGender, setVoiceGender] = useState('female');
   const [isRecordingAnswer, setIsRecordingAnswer] = useState(false);
 
   useEffect(() => {
@@ -115,6 +116,7 @@ function InterviewPage() {
 
       setCurrentQuestionNum(data.currentQuestion || 1);
       setTotalQuestions(data.totalQuestions || 5);
+      setVoiceGender(data.voiceGender === 'male' ? 'male' : 'female');
 
       if (data.questions && data.questions.length > 0) {
         const qIndex = (data.currentQuestion || 1) - 1;
@@ -156,7 +158,7 @@ function InterviewPage() {
     let stream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const testBlob = await speakText(id, 'Voice test successful. Your interview is ready to begin.');
+      const testBlob = await speakText(id, 'Voice test successful. Your interview is ready to begin.', voiceGender);
       const testUrl = URL.createObjectURL(testBlob);
       const audio = new Audio(testUrl);
       audio.preload = 'auto';

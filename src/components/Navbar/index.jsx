@@ -3,14 +3,14 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { AuthContext } from '../../context/AuthContext.jsx';
 import { getHistory } from '../../services/historyService.js';
 import { calculateStreak } from '../../utils/streakUtils.js';
-import { MdLogout, MdMenu } from 'react-icons/md';
+import { MdMenu } from 'react-icons/md';
 import { FaUserCircle } from 'react-icons/fa';
 import { BsFire } from 'react-icons/bs';
 import { BsMoon, BsSun } from 'react-icons/bs';
 import './index.css';
 
 function Navbar({ onToggleSidebar, isInterview = false }) {
-  const { user, logout } = useContext(AuthContext);
+  const { user } = useContext(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -29,7 +29,7 @@ function Navbar({ onToggleSidebar, isInterview = false }) {
     // The navbar is mounted on every protected route, but history is not a
     // global dependency. Only pages that actually display streak/history
     // data may request it; setup, live interview, and feedback stay quiet.
-    const historyPages = ['/', '/dashboard', '/history', '/profile'];
+    const historyPages = ['/history', '/profile'];
     if (!user || !historyPages.includes(location.pathname)) return;
     const fetchStreak = async () => {
       try {
@@ -43,11 +43,6 @@ function Navbar({ onToggleSidebar, isInterview = false }) {
     };
     fetchStreak();
   }, [user, location.pathname]);
-
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
-  };
 
   const getPageTitle = () => {
     switch (location.pathname) {
@@ -110,10 +105,6 @@ function Navbar({ onToggleSidebar, isInterview = false }) {
               <span className="user-display-name">{user.name}</span>
             </div>
 
-            <button className="navbar-logout-btn" onClick={handleLogout} title="Logout">
-              <MdLogout className="logout-btn-icon" />
-              <span>Logout</span>
-            </button>
           </div>
         )}
       </div>

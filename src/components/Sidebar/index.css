@@ -153,6 +153,8 @@
   padding: 16px 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
+.sidebar-logout-btn { width:100%; display:flex; align-items:center; gap:12px; min-height:44px; padding:12px 14px; border:1px solid rgba(255,255,255,.1); border-radius:10px; background:rgba(255,255,255,.04); color:#e2e8f0; cursor:pointer; font:inherit; font-weight:600; text-align:left; transition:background .2s ease,color .2s ease,border-color .2s ease; }
+.sidebar-logout-btn:hover { background:rgba(234,88,12,.14); border-color:#ea580c; color:#fed7aa; }.sidebar-logout-icon { font-size:18px; flex:0 0 auto; }
 
 .sidebar-ai-card {
   background: rgba(30, 41, 59, 0.7);

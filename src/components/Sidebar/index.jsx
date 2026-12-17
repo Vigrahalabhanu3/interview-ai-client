@@ -1,15 +1,25 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useContext } from 'react';
+import { AuthContext } from '../../context/AuthContext.jsx';
 import {
   BsSpeedometer2,
   BsPlayCircleFill,
   BsClockHistory,
   BsPersonCircle,
   BsChevronLeft,
+  BsBoxArrowRight,
 } from 'react-icons/bs';
 import './index.css';
 
 function Sidebar({ isOpen, onClose }) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { logout } = useContext(AuthContext);
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
 
   const navItems = [
     { path: '/', label: 'Dashboard', icon: BsSpeedometer2 },
@@ -63,6 +73,13 @@ function Sidebar({ isOpen, onClose }) {
             );
           })}
         </nav>
+
+        <div className="sidebar-footer">
+          <button type="button" className="sidebar-logout-btn" onClick={handleLogout}>
+            <BsBoxArrowRight className="sidebar-logout-icon" />
+            <span>Logout</span>
+          </button>
+        </div>
 
       </aside>
     </>

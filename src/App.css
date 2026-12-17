@@ -470,6 +470,8 @@ input, textarea, select {
 .app-layout .sidebar-header, .app-layout .sidebar-footer { border-color: var(--border-subtle); }
 .app-layout .sidebar-toggle-btn, .app-layout .user-avatar-badge,
 .app-layout .navbar-streak-badge { background: var(--bg-card); color: var(--text-primary); border-color: var(--border-subtle); }
+.app-layout .sidebar-logout-btn { background: var(--bg-card); color: var(--text-primary); border-color: var(--border-subtle); }
+.app-layout .sidebar-logout-btn:hover { background: var(--bg-elevated); color: var(--accent-cyan); border-color: var(--accent-cyan); }
 .app-layout .glass-card, .app-layout .card,
 .app-layout .dashboard-hero, .app-layout .profile-hero-card,
 .app-layout .history-summary-strip {

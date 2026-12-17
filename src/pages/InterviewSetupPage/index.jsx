@@ -80,6 +80,7 @@ function InterviewSetupPage() {
   const firstStepRender = useRef(true);
   const [selectedRole, setSelectedRole] = useState(location.state?.presetRole || '');
   const [selectedDifficulty, setSelectedDifficulty] = useState('medium');
+  const [voiceGender, setVoiceGender] = useState('female');
   const [resumeText, setResumeText] = useState('');
   const [resumeFileName, setResumeFileName] = useState('');
   const [loading, setLoading] = useState(false);
@@ -224,7 +225,7 @@ function InterviewSetupPage() {
     try {
       const difficultyConfig = DIFFICULTY_LEVELS.find((d) => d.id === selectedDifficulty);
       const totalQuestions = difficultyConfig ? difficultyConfig.questions : 5;
-      const data = await startInterview(selectedRole, resumeText, totalQuestions);
+      const data = await startInterview(selectedRole, resumeText, totalQuestions, voiceGender);
       toast.success('Interview session initialized!');
       navigate(`/interview/${data.interviewId}`, {
         state: { audio: data.audio },
@@ -243,7 +244,7 @@ function InterviewSetupPage() {
       toast.error('Please select an interview role.');
       return;
     }
-    const nextStep = Math.min(step + 1, 3);
+    const nextStep = Math.min(step + 1, 4);
     setMaxReachedStep((previous) => Math.max(previous, nextStep));
     setStep(nextStep);
   };
@@ -300,8 +301,15 @@ function InterviewSetupPage() {
 
           <div className={`wizard-connector ${step > 2 ? 'filled' : ''}`} aria-hidden="true" />
 
-          <button type="button" className={`wizard-step ${step === 3 ? 'active' : ''} ${step === 3 && resumeText ? 'selected' : ''}`} aria-current={step === 3 ? 'step' : undefined} disabled={maxReachedStep < 3} onClick={() => setStep(3)}>
+          <button type="button" className={`wizard-step ${step === 3 ? 'active selected' : ''} ${step > 3 ? 'completed selected' : ''}`} disabled={maxReachedStep < 3} onClick={() => setStep(3)}>
             <div className="step-number">3</div>
+            <div className="step-info"><span className="step-label">Agent Voice</span><span className="step-val">{voiceGender === 'male' ? 'Male' : 'Female'}</span></div>
+          </button>
+
+          <div className={`wizard-connector ${step > 3 ? 'filled' : ''}`} aria-hidden="true" />
+
+          <button type="button" className={`wizard-step ${step === 4 ? 'active' : ''} ${step === 4 && resumeText ? 'selected' : ''}`} aria-current={step === 4 ? 'step' : undefined} disabled={maxReachedStep < 4} onClick={() => setStep(4)}>
+            <div className="step-number">4</div>
             <div className="step-info">
               <span className="step-label">Resume Data</span>
               <span className="step-val">{resumeFileName ? 'Uploaded' : 'Pending'}</span>
@@ -382,11 +390,21 @@ function InterviewSetupPage() {
           </div>
         )}
 
-        {/* STEP 3: RESUME UPLOAD */}
+        {/* STEP 3: AGENT VOICE */}
         {step === 3 && (
           <div ref={stepSectionRef} className="setup-step-section animate-fade-in">
+            <div className="section-header-box"><h2 className="step-heading">Step 3: Choose Your Interview Agent</h2><span className="step-subheading">Select the voice that will ask your interview questions.</span></div>
+            <div className="difficulty-grid voice-agent-grid">
+              {['female', 'male'].map((gender) => <button type="button" key={gender} className={`difficulty-card glass-card ${voiceGender === gender ? 'selected' : ''}`} onClick={() => setVoiceGender(gender)} aria-pressed={voiceGender === gender}><div className="role-icon-box">{gender === 'female' ? '♀' : '♂'}</div><h3 className="difficulty-title">{gender === 'female' ? 'Female Voice' : 'Male Voice'}</h3><p className="difficulty-desc">{gender === 'female' ? 'Use the configured female ElevenLabs agent.' : 'Use the configured male ElevenLabs agent when available.'}</p>{voiceGender === gender && <div className="selected-badge"><BsCheckCircleFill /></div>}</button>)}
+            </div>
+          </div>
+        )}
+
+        {/* STEP 4: RESUME UPLOAD */}
+        {step === 4 && (
+          <div ref={stepSectionRef} className="setup-step-section animate-fade-in">
             <div className="section-header-box">
-              <h2 className="step-heading">Step 3: Attach Your Resume</h2>
+              <h2 className="step-heading">Step 4: Attach Your Resume</h2>
               <span className="step-subheading">Upload your PDF resume so the AI can extract your relevant projects and tech stack.</span>
             </div>
 
@@ -537,7 +555,7 @@ function InterviewSetupPage() {
             <div />
           )}
 
-          {step < 3 ? (
+          {step < 4 ? (
             <button className="nav-btn next-btn" onClick={handleNext}>
               <span>Next Step</span>
               <BsArrowRightShort className="btn-arrow" />

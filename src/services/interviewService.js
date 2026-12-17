@@ -22,8 +22,8 @@ const getResume = async () => {
     }
 };
 
-const startInterview = async (role, resumeText, totalQuestions) => {
-    const response = await API.post('/interview/start', { role, resumeText, totalQuestions });
+const startInterview = async (role, resumeText, totalQuestions, voiceGender = 'female') => {
+    const response = await API.post('/interview/start', { role, resumeText, totalQuestions, voiceGender });
     return response.data.data;
 };
 

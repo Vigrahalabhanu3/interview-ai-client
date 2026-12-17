@@ -72,7 +72,9 @@ function InterviewPage() {
   // Live Timer for the question
   const [secondsElapsed, setSecondsElapsed] = useState(0);
   const [showClarificationHint, setShowClarificationHint] = useState(false);
-  const [voiceUnlocked, setVoiceUnlocked] = useState(() => sessionStorage.getItem('interview-voice-unlocked') === 'true');
+  // Require the setup gesture for every new interview. Persisting this flag
+  // across sessions made later interviews lose the browser media unlock.
+  const [voiceUnlocked, setVoiceUnlocked] = useState(false);
   const [voiceSetupLoading, setVoiceSetupLoading] = useState(false);
   const [voiceSetupError, setVoiceSetupError] = useState('');
   const [isRecordingAnswer, setIsRecordingAnswer] = useState(false);

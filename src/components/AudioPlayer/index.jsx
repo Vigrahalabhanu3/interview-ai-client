@@ -179,7 +179,9 @@ function AudioPlayer({
         };
 
         audioRef.current = audio;
-        audio.load();
+        // Setting src through the Audio constructor is enough. Calling load()
+        // immediately before play() can interrupt the pending play promise in
+        // Chrome and surface as "play() request was interrupted by pause()".
         const playPromise = audio.play();
         if (playPromise !== undefined) {
           playPromise.catch((err) => {
@@ -217,7 +219,8 @@ function AudioPlayer({
     if (onEnded) onEnded();
   }, [audioBase64, text, isMuted, volume, playbackRate, onPlay, onEnded, stopAllAudio, playSpeechSynthesisOnly]);
 
-  // Effect: Run once when audioBase64 or text changes
+  // Run once for each new audio track. Text changes alone must not tear down
+  // a currently playing ElevenLabs track and call pause() during autoplay.
   useEffect(() => {
     // Generate a unique track signature
     const trackSignature = audioBase64
@@ -237,7 +240,7 @@ function AudioPlayer({
     return () => {
       stopAllAudio();
     };
-  }, [audioBase64, text, autoPlay]);
+  }, [audioBase64, autoPlay]);
 
   // Volume slider handler
   const handleVolumeChange = (newVol) => {

@@ -10,7 +10,7 @@ import { ButtonLoader } from '../../components/common/Loading';
 import {
   BsCameraVideo,
   BsMicFill,
-  BsCodeSlash,
+  BsListCheck,
   BsBarChartFill,
   BsShieldCheck,
   BsCheck2Circle,
@@ -112,8 +112,8 @@ function LoginPage() {
                 <BsCodeSlash />
               </div>
               <div>
-                <h4>Multi-Language Code Studio</h4>
-                <p>Solve challenges in JS, Python, Java, or C++.</p>
+                <h4>Guided interview setup</h4>
+                <p>Choose your role, difficulty, resume, and interviewer voice.</p>
               </div>
             </div>
             <div className="auth-feature-item">
@@ -255,6 +255,11 @@ function LoginPage() {
                 </button>
               )}
             </form>
+          </div>
+
+          <div className="auth-onboarding-guide">
+            <div><BsListCheck /><strong>New to the platform?</strong></div>
+            <p>After signing in: choose a role → start the voice interview → answer each question → review your scorecard.</p>
           </div>
 
           <div className="auth-trust-row">

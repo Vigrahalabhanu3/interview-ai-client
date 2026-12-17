@@ -46,7 +46,8 @@ function LandingPage() {
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  const [demoCodeRan, setDemoCodeRan] = useState(false);
+  const [typedText, setTypedText] = useState('');
+  const [demoStep, setDemoStep] = useState(0);
   const [scrollY, setScrollY] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState('');
@@ -56,6 +57,23 @@ function LandingPage() {
   const [howRef, howVisible] = useInView(0.16);
   const [scoreRef, scoreVisible] = useInView(0.18);
   const [ctaRef, ctaVisible] = useInView(0.2);
+
+  useEffect(() => {
+    const message = 'Tell me about your most challenging project.';
+    let index = 0;
+    setTypedText('');
+    const timer = window.setInterval(() => {
+      index += 1;
+      setTypedText(message.slice(0, index));
+      if (index >= message.length) window.clearInterval(timer);
+    }, 52);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setDemoStep((step) => (step + 1) % 3), 2400);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let ticking = false;
@@ -260,55 +278,23 @@ function LandingPage() {
             </div>
           </div>
 
-          {/* Right Interactive Code Studio */}
+          {/* Right Interview Flow Preview */}
           <div className="hero-split-right hero-anim-4">
-            <div className="cockpit-card">
+            <div className="interview-preview-card">
               <div className="cockpit-topbar">
                 <div className="cockpit-dots">
                   <span className="dot red" />
                   <span className="dot yellow" />
                   <span className="dot green" />
                 </div>
-                <div className="cockpit-tab-pills">
-                  <span className="cockpit-pill active">
-                    <BsCodeSlash /> Code Studio
-                  </span>
-                </div>
-                <div className="cockpit-live-tag">
-                  <span className="live-dot" /> LIVE
-                </div>
+                <span className="preview-title">Live interview preview</span>
+                <div className="cockpit-live-tag"><span className="live-dot" /> READY</div>
               </div>
-
-              <div className="cockpit-code-body">
-                <div className="sim-code-header">
-                  <span className="sim-code-tab">
-                    <BsCodeSlash /> consumerHandler.js
-                  </span>
-                  <button
-                    type="button"
-                    className="sim-run-code-btn"
-                    onClick={() => setDemoCodeRan(true)}
-                  >
-                    <BsPlayFill /> {demoCodeRan ? 'Passed (100/100)' : 'Run & Evaluate'}
-                  </button>
-                </div>
-                <pre className="sim-code-editor">
-{`async function handleOrderEvent(event, db) {
-  const { eventId, orderId, payload } = event;
-  const exists = await db.processedEvents.findOne({ eventId });
-  if (exists) return { status: 'deduplicated' };
-
-  await db.orders.updateOne({ orderId }, { $set: payload }, { upsert: true });
-  await db.processedEvents.insertOne({ eventId });
-  return { status: 'success' };
-}`}
-                </pre>
-                {demoCodeRan && (
-                  <div className="sim-code-feedback-toast">
-                    <BsCheck2Circle />
-                    <span>All 3 assertions passed • O(1) idempotency lookup verified.</span>
-                  </div>
-                )}
+              <div className="preview-body">
+                <div className="preview-progress"><span style={{ width: `${(demoStep + 1) * 33.33}%` }} /></div>
+                <div className="preview-agent"><div className="agent-avatar">AI</div><div><strong>Natalie</strong><small>AI Interviewer • ElevenLabs voice</small></div><span className="listening-dot" /></div>
+                <div className="preview-question"><small>QUESTION {demoStep + 1} OF 3</small><p>{typedText}<span className="typing-cursor">|</span></p></div>
+                <div className="preview-actions"><span><BsMicFill /> Voice response</span><span><BsFileEarmarkTextFill /> Resume-aware</span></div>
               </div>
             </div>
           </div>
@@ -320,7 +306,7 @@ function LandingPage() {
         <div className="landing-trust-inner">
           <span><BsShieldCheck /> Private JWT Sessions</span>
           <span><BsFileEarmarkTextFill /> Resume-Aware Questions</span>
-          <span><BsCodeSlash /> JS, Python, Java &amp; C++</span>
+          <span><BsMicFill /> ElevenLabs voice interviews</span>
           <span><BsClockHistory /> Session History &amp; Streaks</span>
         </div>
       </div>
@@ -387,7 +373,7 @@ function LandingPage() {
           <div className={`section-header text-center reveal-slide-up ${howVisible ? 'is-visible' : ''}`}>
             <span className="section-kicker">Workflow</span>
             <h2 className="section-title">How a Session Works</h2>
-            <p className="section-desc">Three focused steps from setup to actionable scorecard.</p>
+            <p className="section-desc">See exactly what a new candidate does from setup to feedback.</p>
           </div>
 
           <div className="how-timeline-wrap">
@@ -406,6 +392,16 @@ function LandingPage() {
                   <p className="how-step-desc">{step.desc}</p>
                 </div>
               ))}
+            </div>
+            <div className="workflow-demo-card">
+              <div className="workflow-demo-header"><span className="workflow-live-dot" /> Guided session demo <span>Auto-playing preview</span></div>
+              <div className="workflow-demo-body">
+                <div className="workflow-demo-step active"><b>1</b><span>Choose Frontend Developer</span><em>Done</em></div>
+                <div className="workflow-demo-step active"><b>2</b><span>Upload resume &amp; select voice</span><em>Done</em></div>
+                <div className="workflow-demo-step current"><b>3</b><span>Answer the AI interviewer</span><em>Live</em></div>
+                <div className="workflow-demo-step"><b>4</b><span>Review your scorecard</span><em>Next</em></div>
+              </div>
+              <p className="workflow-demo-note">Voice prompts are powered by ElevenLabs and your resume keeps every question relevant.</p>
             </div>
           </div>
         </div>
@@ -438,6 +434,12 @@ function LandingPage() {
               </div>
             </div>
           </div>
+          <div className="scorecard-demo-card">
+            <div className="scorecard-demo-top"><span>Interview scorecard</span><strong>82/100</strong></div>
+            <div className="score-ring"><span>82</span><small>Overall</small></div>
+            <div className="score-bars"><div><span>Technical depth</span><b><i style={{ width: '86%' }} /></b><strong>86</strong></div><div><span>Communication</span><b><i style={{ width: '78%' }} /></b><strong>78</strong></div><div><span>Problem solving</span><b><i style={{ width: '82%' }} /></b><strong>82</strong></div></div>
+            <div className="scorecard-demo-footer"><BsCheck2Circle /> Clear next steps after every answer</div>
+          </div>
 
         </div>
       </section>
@@ -446,7 +448,7 @@ function LandingPage() {
       <section ref={ctaRef} className="landing-final-cta">
         <div className={`landing-final-cta-inner reveal-zoom-in ${ctaVisible ? 'is-visible' : ''}`}>
           <h2>Ready to practice your next interview?</h2>
-          <p>Create a free account or sign in to launch your first voice &amp; coding round.</p>
+          <p>Create a free account or sign in to launch your first guided voice interview.</p>
           <div className="landing-final-cta-btns">
             <button
               type="button"

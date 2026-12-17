@@ -9,6 +9,9 @@
   color: #0f172a;
 }
 
+.auth-onboarding-guide { margin-top: 18px; padding: 14px 16px; border: 1px solid #fed7aa; border-radius: 12px; background: #fff7ed; color: #57534e; font-size: 12px; line-height: 1.5; }
+.auth-onboarding-guide div { display:flex; align-items:center; gap:8px; color:#9a3412; font-size:13px; }.auth-onboarding-guide svg { color:#ea580c; font-size:16px; }.auth-onboarding-guide p { margin:7px 0 0; }
+
 /* ---- Left Panel (50% Desktop) ---- */
 .auth-left-panel {
   width: 48%;

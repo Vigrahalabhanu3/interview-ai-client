@@ -203,15 +203,15 @@
 }
 
 .difficulty-card {
-  padding: 18px;
+  padding: 14px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   cursor: pointer;
   position: relative;
   transition: all 0.2s ease;
 }
-.difficulty-duration-badge { position:absolute; top:18px; right:18px; padding:5px 9px; border-radius:8px; background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; font-size:11px; font-weight:800; }
+.difficulty-duration-badge { position:absolute; top:14px; right:14px; padding:4px 7px; border-radius:7px; background:#fff7ed; color:#c2410c; border:1px solid #fed7aa; font-size:10px; font-weight:800; white-space:nowrap; }
 .question-type-list { display:flex; flex-wrap:wrap; gap:6px; margin-top:1px; padding-top:10px; border-top:1px solid rgba(148,163,184,.24); text-align:left; }
 .question-type-heading { width:100%; color:#c2410c; font-size:10px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; }
 .question-type-item { display:inline-flex; align-items:center; gap:5px; padding:5px 7px; border:1px solid #fed7aa; border-radius:7px; background:#fff7ed; color:#292524; font-size:10px; line-height:1.2; white-space:nowrap; }.question-type-item b { display:grid; place-items:center; width:15px; height:15px; border-radius:50%; background:#ea580c; color:#fff; font-size:9px; flex:0 0 auto; }
@@ -222,36 +222,12 @@
 }
 
 .difficulty-card.selected {
-  border-color: transparent;
+  border-color: #ea580c;
   background: rgba(49, 46, 129, 0.3);
   box-shadow: 0 0 20px rgba(99, 102, 241, 0.25);
   isolation: isolate;
 }
 
-.difficulty-card.selected > * { position: relative; z-index: 1; }
-.difficulty-card.selected::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  padding: 2px;
-  background: conic-gradient(from 0deg, transparent 0deg 245deg, #fed7aa 270deg, #fb923c 315deg, #ea580c 345deg, transparent 360deg);
-  border-radius: inherit;
-  pointer-events: none;
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: selected-card-border-spin 1.5s linear infinite;
-}
-
-@keyframes selected-card-border-spin {
-  0% { background: conic-gradient(from 0deg, transparent 0deg 245deg, #fed7aa 270deg, #fb923c 315deg, #ea580c 345deg, transparent 360deg); }
-  25% { background: conic-gradient(from 90deg, transparent 0deg 245deg, #fed7aa 270deg, #fb923c 315deg, #ea580c 345deg, transparent 360deg); }
-  50% { background: conic-gradient(from 180deg, transparent 0deg 245deg, #fed7aa 270deg, #fb923c 315deg, #ea580c 345deg, transparent 360deg); }
-  75% { background: conic-gradient(from 270deg, transparent 0deg 245deg, #fed7aa 270deg, #fb923c 315deg, #ea580c 345deg, transparent 360deg); }
-  100% { background: conic-gradient(from 360deg, transparent 0deg 245deg, #fed7aa 270deg, #fb923c 315deg, #ea580c 345deg, transparent 360deg); }
-}
 
 .setup-difficulty-stars {
   display: flex;

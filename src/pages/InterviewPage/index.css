@@ -282,6 +282,11 @@
   color: #EA580C;
   border: 1px solid rgba(6, 182, 212, 0.3);
 }
+.end-interview-modal-backdrop { position:fixed; inset:0; z-index:1000; display:grid; place-items:center; padding:20px; background:rgba(9,9,11,.62); }
+.end-interview-modal { width:min(440px,100%); padding:28px; border:1px solid #fed7aa; border-radius:16px; background:#fff; color:#292524; box-shadow:0 24px 70px rgba(0,0,0,.3); }
+.end-interview-modal h2 { margin:0 0 10px; font-size:22px; }.end-interview-modal p { margin:0; color:#57534e; line-height:1.55; }.end-interview-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:24px; }.end-interview-actions button { min-height:42px; }
+[data-theme="dark"] .end-interview-modal { background:#18181b; color:#fafafa; border-color:#7c2d12; }.dark .end-interview-modal p, [data-theme="dark"] .end-interview-modal p { color:#d6d3d1; }
+@media (max-width:560px) { .end-interview-actions { flex-direction:column-reverse; }.end-interview-actions button { width:100%; } }
 
 .status-thinking-glow {
   background: rgba(245, 158, 11, 0.15);

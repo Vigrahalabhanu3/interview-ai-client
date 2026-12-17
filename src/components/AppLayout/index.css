@@ -20,6 +20,7 @@
   background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 45%, #090d16 100%);
   min-height: calc(100vh - 68px);
 }
+.interview-main-viewport { margin-left: 0; }
 
 @media (max-width: 991px) {
   .app-main-viewport {

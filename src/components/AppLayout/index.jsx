@@ -7,6 +7,7 @@ import './index.css';
 function AppLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { pathname } = useLocation();
+  const isInterview = pathname.startsWith('/interview/');
 
   useEffect(() => {
     document.querySelector('.app-content-area')?.scrollTo(0, 0);
@@ -22,9 +23,9 @@ function AppLayout({ children }) {
 
   return (
     <div className="app-layout">
-      <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
-      <div className="app-main-viewport">
-        <Navbar onToggleSidebar={toggleSidebar} />
+      {!isInterview && <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />}
+      <div className={`app-main-viewport ${isInterview ? 'interview-main-viewport' : ''}`}>
+        <Navbar onToggleSidebar={toggleSidebar} isInterview={isInterview} />
         <main className="app-content-area">{children}</main>
       </div>
     </div>

@@ -48,6 +48,7 @@ function InterviewPage() {
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [ending, setEnding] = useState(false);
+  const [showEndConfirm, setShowEndConfirm] = useState(false);
 
   const [interviewerState, setInterviewerState] = useState(STATE_SPEAKING);
   const [showTextFallback, setShowTextFallback] = useState(false);
@@ -380,7 +381,11 @@ function InterviewPage() {
   };
 
   const handleEndInterview = async () => {
-    if (!window.confirm('End this interview now? It will be saved in history with a score of 0.')) return;
+    setShowEndConfirm(true);
+  };
+
+  const confirmEndInterview = async () => {
+    setShowEndConfirm(false);
     setEnding(true);
     try {
       await abandonInterview(id);
@@ -407,6 +412,18 @@ function InterviewPage() {
 
   return (
     <div className="interview-cockpit-layout">
+      {showEndConfirm && (
+        <div className="end-interview-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="end-interview-title">
+          <div className="end-interview-modal">
+            <h2 id="end-interview-title">End this interview?</h2>
+            <p>Your current answers will be saved and a feedback report will be created with the progress completed so far.</p>
+            <div className="end-interview-actions">
+              <button type="button" className="btn-outline" onClick={() => setShowEndConfirm(false)}>Continue interview</button>
+              <button type="button" className="btn-primary" onClick={confirmEndInterview}>End and view report</button>
+            </div>
+          </div>
+        </div>
+      )}
       {/* Top Telemetry & Control Bar */}
       <header className="cockpit-topbar glass-card">
         <div className="cockpit-topbar-left">

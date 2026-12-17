@@ -47,6 +47,9 @@
   border-radius: 12px;
   box-shadow: var(--shadow-sm);
 }
+.dashboard-score-card, .dashboard-metric-card, .dashboard-recent, .dashboard-empty { border-color: #d6d3d1; }
+[data-theme="dark"] .dashboard-score-card, [data-theme="dark"] .dashboard-metric-card,
+[data-theme="dark"] .dashboard-recent, [data-theme="dark"] .dashboard-empty { border-color: #334155; }
 .dashboard-score-card {
   grid-column: 1 / -1;
   display: flex;

@@ -9,7 +9,7 @@ import { BsFire } from 'react-icons/bs';
 import { BsMoon, BsSun } from 'react-icons/bs';
 import './index.css';
 
-function Navbar({ onToggleSidebar }) {
+function Navbar({ onToggleSidebar, isInterview = false }) {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
   const location = useLocation();
@@ -70,14 +70,14 @@ function Navbar({ onToggleSidebar }) {
   return (
     <header className="top-navbar">
       <div className="top-navbar-left">
-        <button
+        {!isInterview && <button
           className="sidebar-toggle-btn"
           onClick={onToggleSidebar}
           aria-controls="candidate-navigation"
           aria-label="Toggle Navigation Sidebar"
         >
           <MdMenu className="toggle-icon" />
-        </button>
+        </button>}
 
         <div className="top-page-title-group">
           <span className="page-title">{getPageTitle()}</span>
@@ -89,7 +89,7 @@ function Navbar({ onToggleSidebar }) {
           {theme === 'light' ? <BsMoon /> : <BsSun />}
           <span>{theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
         </button>
-        {user && (
+        {user && !isInterview && (
           <div className="user-profile-widget">
             <div
               className={`navbar-streak-badge ${streakInfo.currentStreak > 0 ? 'active' : ''}`}

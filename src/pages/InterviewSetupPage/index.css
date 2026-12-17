@@ -203,7 +203,7 @@
 }
 
 .difficulty-card {
-  padding: 22px;
+  padding: 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -222,7 +222,7 @@
 }
 
 .difficulty-card.selected {
-  border-color: #EA580C;
+  border-color: transparent;
   background: rgba(49, 46, 129, 0.3);
   box-shadow: 0 0 20px rgba(99, 102, 241, 0.25);
   isolation: isolate;
@@ -242,7 +242,7 @@
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-  animation: selected-card-border-spin 2.8s linear infinite;
+  animation: selected-card-border-spin 1.5s linear infinite;
 }
 
 @keyframes selected-card-border-spin {

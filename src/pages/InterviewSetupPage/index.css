@@ -245,7 +245,13 @@
   animation: selected-card-border-spin 2.8s linear infinite;
 }
 
-@keyframes selected-card-border-spin { to { transform: rotate(360deg); } }
+@keyframes selected-card-border-spin {
+  0% { background: conic-gradient(from 0deg, transparent 0deg 245deg, #fed7aa 270deg, #fb923c 315deg, #ea580c 345deg, transparent 360deg); }
+  25% { background: conic-gradient(from 90deg, transparent 0deg 245deg, #fed7aa 270deg, #fb923c 315deg, #ea580c 345deg, transparent 360deg); }
+  50% { background: conic-gradient(from 180deg, transparent 0deg 245deg, #fed7aa 270deg, #fb923c 315deg, #ea580c 345deg, transparent 360deg); }
+  75% { background: conic-gradient(from 270deg, transparent 0deg 245deg, #fed7aa 270deg, #fb923c 315deg, #ea580c 345deg, transparent 360deg); }
+  100% { background: conic-gradient(from 360deg, transparent 0deg 245deg, #fed7aa 270deg, #fb923c 315deg, #ea580c 345deg, transparent 360deg); }
+}
 
 .setup-difficulty-stars {
   display: flex;

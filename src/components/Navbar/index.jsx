@@ -14,7 +14,10 @@ function Navbar({ onToggleSidebar }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [streakInfo, setStreakInfo] = useState({ currentStreak: 0, practicedToday: false });
+  const [streakInfo, setStreakInfo] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('interview-streak')) || { currentStreak: 0, practicedToday: false }; }
+    catch { return { currentStreak: 0, practicedToday: false }; }
+  });
   const [theme, setTheme] = useState(() => localStorage.getItem('interview-theme') || 'light');
 
   useEffect(() => {
@@ -33,6 +36,7 @@ function Navbar({ onToggleSidebar }) {
         const historyData = await getHistory(1, 100);
         const calculated = calculateStreak(historyData.entries || []);
         setStreakInfo(calculated);
+        localStorage.setItem('interview-streak', JSON.stringify(calculated));
       } catch (err) {
         // Silent catch
       }

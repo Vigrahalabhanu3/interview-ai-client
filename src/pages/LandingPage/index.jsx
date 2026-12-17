@@ -105,10 +105,11 @@ function LandingPage() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  if (user) {
-    navigate('/dashboard', { replace: true });
-    return null;
-  }
+  useEffect(() => {
+    if (user) navigate('/dashboard', { replace: true });
+  }, [user, navigate]);
+
+  if (user) return null;
 
   const steps = [
     {

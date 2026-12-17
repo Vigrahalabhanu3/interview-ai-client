@@ -28,6 +28,7 @@ function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [formError, setFormError] = useState('');
 
   const { user, login } = useContext(AuthContext);
   const navigate = useNavigate();
@@ -48,15 +49,29 @@ function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setFormError('');
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setFormError('Enter a valid email address.');
+      return;
+    }
+    if (isSignUp && name.trim().length < 2) {
+      setFormError('Enter your full name.');
+      return;
+    }
+    if (password.length < 6) {
+      setFormError('Password must contain at least 6 characters.');
+      return;
+    }
     setLoading(true);
 
     try {
       let result;
       if (isSignUp) {
-        result = await register(name, email, password);
+        result = await register(name.trim(), normalizedEmail, password);
         toast.success('Account created successfully!');
       } else {
-        result = await emailLogin(email, password);
+        result = await emailLogin(normalizedEmail, password);
         toast.success(`Welcome back, ${result.user?.name || 'Candidate'}!`);
       }
 
@@ -190,6 +205,7 @@ function LoginPage() {
               onSubmit={handleSubmit}
               className={`auth-form ${isSignUp ? 'auth-slide-right' : 'auth-slide-left'}`}
             >
+              {formError && <div className="auth-inline-error" role="alert">{formError}</div>}
               {isSignUp && (
                 <div className="auth-field">
                   <label htmlFor="name" className="auth-label">Full Name</label>

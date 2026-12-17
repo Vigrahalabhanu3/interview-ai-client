@@ -124,7 +124,7 @@ function LoginPage() {
             </div>
             <div className="auth-feature-item">
               <div className="auth-feature-icon">
-                <BsCodeSlash />
+                <BsListCheck />
               </div>
               <div>
                 <h4>Guided interview setup</h4>

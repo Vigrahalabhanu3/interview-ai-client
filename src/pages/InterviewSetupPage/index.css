@@ -228,16 +228,20 @@
   isolation: isolate;
 }
 
+.difficulty-card.selected > * { position: relative; z-index: 1; }
 .difficulty-card.selected::after {
   content: '';
   position: absolute;
-  inset: -2px;
-  z-index: -1;
-  border: 2px solid transparent;
-  border-top-color: #fb923c;
-  border-right-color: #ea580c;
+  inset: 0;
+  z-index: 0;
+  padding: 2px;
+  background: conic-gradient(from 0deg, transparent 0deg 245deg, #fed7aa 270deg, #fb923c 315deg, #ea580c 345deg, transparent 360deg);
   border-radius: inherit;
   pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
   animation: selected-card-border-spin 2.8s linear infinite;
 }
 
